@@ -22,30 +22,650 @@ Partial Class Form1
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
+        components = New ComponentModel.Container()
+        tlpMain = New TableLayoutPanel()
+        tlpInner = New TableLayoutPanel()
+        TableLayoutPanel5 = New TableLayoutPanel()
+        TableLayoutPanel8 = New TableLayoutPanel()
         Label1 = New Label()
+        Label2 = New Label()
+        TableLayoutPanel9 = New TableLayoutPanel()
+        Button1 = New Button()
+        Button4 = New Button()
+        TableLayoutPanel1 = New TableLayoutPanel()
+        picboxPrio = New TableLayoutPanel()
+        lblMIState = New Label()
+        lblPrio = New Label()
+        PictureBox1 = New PictureBox()
+        picboxMIState = New PictureBox()
+        TableLayoutPanel7 = New TableLayoutPanel()
+        TextBox3 = New TextBox()
+        lblStartTime = New Label()
+        TextBox2 = New TextBox()
+        TextBox1 = New TextBox()
+        TableLayoutPanel2 = New TableLayoutPanel()
+        TableLayoutPanel3 = New TableLayoutPanel()
+        lblBusinessImpact = New Label()
+        lblFindings = New Label()
+        TableLayoutPanel6 = New TableLayoutPanel()
+        btnFindings = New Button()
+        btnPromoted = New Button()
+        btnPrio = New Button()
+        btnBusinessImpact = New Button()
+        TableLayoutPanel4 = New TableLayoutPanel()
+        lblCCEngagementDurationTimer = New Label()
+        lblIssueDurationTimer = New Label()
+        lblIssueDuration = New Label()
+        TextBox15 = New TextBox()
+        tbLogisticsLead = New TextBox()
+        tbCommsLead = New TextBox()
+        tbCommander = New TextBox()
+        lblCommsLead = New Label()
+        lblLogisticsLead = New Label()
+        lblTechnicalLead = New Label()
+        lblCCEngagementDuration = New Label()
+        lblCommander = New Label()
+        Timer1 = New Timer(components)
+        tlpMain.SuspendLayout()
+        tlpInner.SuspendLayout()
+        TableLayoutPanel5.SuspendLayout()
+        TableLayoutPanel8.SuspendLayout()
+        TableLayoutPanel9.SuspendLayout()
+        TableLayoutPanel1.SuspendLayout()
+        picboxPrio.SuspendLayout()
+        CType(PictureBox1, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picboxMIState, ComponentModel.ISupportInitialize).BeginInit()
+        TableLayoutPanel7.SuspendLayout()
+        TableLayoutPanel2.SuspendLayout()
+        TableLayoutPanel3.SuspendLayout()
+        TableLayoutPanel6.SuspendLayout()
+        TableLayoutPanel4.SuspendLayout()
         SuspendLayout()
+        ' 
+        ' tlpMain
+        ' 
+        tlpMain.ColumnCount = 1
+        tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.5291023F))
+        tlpMain.Controls.Add(tlpInner, 0, 0)
+        tlpMain.Dock = DockStyle.Fill
+        tlpMain.Location = New Point(0, 0)
+        tlpMain.Name = "tlpMain"
+        tlpMain.RowCount = 1
+        tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpMain.Size = New Size(1250, 741)
+        tlpMain.TabIndex = 1
+        ' 
+        ' tlpInner
+        ' 
+        tlpInner.ColumnCount = 2
+        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpInner.Controls.Add(TableLayoutPanel5, 1, 1)
+        tlpInner.Controls.Add(TableLayoutPanel1, 0, 0)
+        tlpInner.Controls.Add(TableLayoutPanel2, 0, 1)
+        tlpInner.Controls.Add(TableLayoutPanel4, 1, 0)
+        tlpInner.Dock = DockStyle.Fill
+        tlpInner.Location = New Point(3, 3)
+        tlpInner.Name = "tlpInner"
+        tlpInner.RowCount = 2
+        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 75F))
+        tlpInner.Size = New Size(1244, 735)
+        tlpInner.TabIndex = 0
+        ' 
+        ' TableLayoutPanel5
+        ' 
+        TableLayoutPanel5.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel5.ColumnCount = 1
+        TableLayoutPanel5.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        TableLayoutPanel5.Controls.Add(TableLayoutPanel8, 0, 0)
+        TableLayoutPanel5.Controls.Add(TableLayoutPanel9, 0, 1)
+        TableLayoutPanel5.Dock = DockStyle.Fill
+        TableLayoutPanel5.Location = New Point(625, 186)
+        TableLayoutPanel5.Name = "TableLayoutPanel5"
+        TableLayoutPanel5.RowCount = 2
+        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Absolute, 40F))
+        TableLayoutPanel5.Size = New Size(616, 546)
+        TableLayoutPanel5.TabIndex = 3
+        ' 
+        ' TableLayoutPanel8
+        ' 
+        TableLayoutPanel8.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel8.ColumnCount = 1
+        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel8.Controls.Add(Label1, 0, 0)
+        TableLayoutPanel8.Controls.Add(Label2, 0, 1)
+        TableLayoutPanel8.Dock = DockStyle.Fill
+        TableLayoutPanel8.Location = New Point(4, 4)
+        TableLayoutPanel8.Name = "TableLayoutPanel8"
+        TableLayoutPanel8.RowCount = 2
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 80F))
+        TableLayoutPanel8.Size = New Size(608, 497)
+        TableLayoutPanel8.TabIndex = 0
         ' 
         ' Label1
         ' 
+        Label1.Anchor = AnchorStyles.None
         Label1.AutoSize = True
-        Label1.Location = New Point(170, 165)
+        Label1.Location = New Point(256, 42)
         Label1.Name = "Label1"
-        Label1.Size = New Size(41, 15)
-        Label1.TabIndex = 0
-        Label1.Text = "Label1"
+        Label1.Size = New Size(95, 15)
+        Label1.TabIndex = 17
+        Label1.Text = "Business Impact:"
+        ' 
+        ' Label2
+        ' 
+        Label2.Anchor = AnchorStyles.None
+        Label2.AutoSize = True
+        Label2.Location = New Point(255, 290)
+        Label2.Name = "Label2"
+        Label2.Size = New Size(97, 15)
+        Label2.TabIndex = 18
+        Label2.Text = "Findings / Notes:"
+        ' 
+        ' TableLayoutPanel9
+        ' 
+        TableLayoutPanel9.ColumnCount = 4
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.Controls.Add(Button1, 3, 0)
+        TableLayoutPanel9.Controls.Add(Button4, 2, 0)
+        TableLayoutPanel9.Dock = DockStyle.Fill
+        TableLayoutPanel9.Location = New Point(4, 508)
+        TableLayoutPanel9.Name = "TableLayoutPanel9"
+        TableLayoutPanel9.RowCount = 1
+        TableLayoutPanel9.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel9.Size = New Size(608, 34)
+        TableLayoutPanel9.TabIndex = 1
+        ' 
+        ' Button1
+        ' 
+        Button1.Anchor = AnchorStyles.None
+        Button1.Location = New Point(485, 5)
+        Button1.Name = "Button1"
+        Button1.Size = New Size(93, 23)
+        Button1.TabIndex = 3
+        Button1.Text = "Add Findings"
+        Button1.UseVisualStyleBackColor = True
+        ' 
+        ' Button4
+        ' 
+        Button4.Anchor = AnchorStyles.None
+        Button4.Location = New Point(325, 5)
+        Button4.Name = "Button4"
+        Button4.Size = New Size(109, 23)
+        Button4.TabIndex = 2
+        Button4.Text = "Add/Edit Impact"
+        Button4.UseVisualStyleBackColor = True
+        ' 
+        ' TableLayoutPanel1
+        ' 
+        TableLayoutPanel1.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel1.ColumnCount = 2
+        TableLayoutPanel1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 55.0324669F))
+        TableLayoutPanel1.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 44.9675331F))
+        TableLayoutPanel1.Controls.Add(picboxPrio, 1, 0)
+        TableLayoutPanel1.Controls.Add(TableLayoutPanel7, 0, 0)
+        TableLayoutPanel1.Dock = DockStyle.Fill
+        TableLayoutPanel1.Location = New Point(3, 3)
+        TableLayoutPanel1.Name = "TableLayoutPanel1"
+        TableLayoutPanel1.RowCount = 1
+        TableLayoutPanel1.RowStyles.Add(New RowStyle(SizeType.Percent, 49.1525421F))
+        TableLayoutPanel1.Size = New Size(616, 177)
+        TableLayoutPanel1.TabIndex = 0
+        ' 
+        ' picboxPrio
+        ' 
+        picboxPrio.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        picboxPrio.ColumnCount = 2
+        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        picboxPrio.Controls.Add(lblMIState, 1, 0)
+        picboxPrio.Controls.Add(lblPrio, 0, 0)
+        picboxPrio.Controls.Add(PictureBox1, 0, 1)
+        picboxPrio.Controls.Add(picboxMIState, 1, 1)
+        picboxPrio.Dock = DockStyle.Fill
+        picboxPrio.Location = New Point(342, 4)
+        picboxPrio.Name = "picboxPrio"
+        picboxPrio.RowCount = 2
+        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 75F))
+        picboxPrio.Size = New Size(270, 169)
+        picboxPrio.TabIndex = 0
+        ' 
+        ' lblMIState
+        ' 
+        lblMIState.Anchor = AnchorStyles.None
+        lblMIState.AutoSize = True
+        lblMIState.Location = New Point(175, 14)
+        lblMIState.Name = "lblMIState"
+        lblMIState.Size = New Size(53, 15)
+        lblMIState.TabIndex = 18
+        lblMIState.Text = "MI State:"
+        ' 
+        ' lblPrio
+        ' 
+        lblPrio.Anchor = AnchorStyles.None
+        lblPrio.AutoSize = True
+        lblPrio.Location = New Point(43, 14)
+        lblPrio.Name = "lblPrio"
+        lblPrio.Size = New Size(48, 15)
+        lblPrio.TabIndex = 17
+        lblPrio.Text = "Priority:"
+        ' 
+        ' PictureBox1
+        ' 
+        PictureBox1.Dock = DockStyle.Fill
+        PictureBox1.Image = My.Resources.Resources.icon_P2
+        PictureBox1.Location = New Point(4, 46)
+        PictureBox1.Name = "PictureBox1"
+        PictureBox1.Size = New Size(127, 119)
+        PictureBox1.SizeMode = PictureBoxSizeMode.StretchImage
+        PictureBox1.TabIndex = 0
+        PictureBox1.TabStop = False
+        ' 
+        ' picboxMIState
+        ' 
+        picboxMIState.Dock = DockStyle.Fill
+        picboxMIState.Image = My.Resources.Resources.Non_MI
+        picboxMIState.Location = New Point(138, 46)
+        picboxMIState.Name = "picboxMIState"
+        picboxMIState.Size = New Size(128, 119)
+        picboxMIState.SizeMode = PictureBoxSizeMode.StretchImage
+        picboxMIState.TabIndex = 1
+        picboxMIState.TabStop = False
+        ' 
+        ' TableLayoutPanel7
+        ' 
+        TableLayoutPanel7.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel7.ColumnCount = 1
+        TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        TableLayoutPanel7.Controls.Add(TextBox3, 0, 3)
+        TableLayoutPanel7.Controls.Add(lblStartTime, 0, 2)
+        TableLayoutPanel7.Controls.Add(TextBox2, 0, 1)
+        TableLayoutPanel7.Controls.Add(TextBox1, 0, 0)
+        TableLayoutPanel7.Dock = DockStyle.Fill
+        TableLayoutPanel7.Location = New Point(4, 4)
+        TableLayoutPanel7.Name = "TableLayoutPanel7"
+        TableLayoutPanel7.RowCount = 4
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel7.Size = New Size(331, 169)
+        TableLayoutPanel7.TabIndex = 1
+        ' 
+        ' TextBox3
+        ' 
+        TextBox3.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        TextBox3.Location = New Point(4, 136)
+        TextBox3.Name = "TextBox3"
+        TextBox3.Size = New Size(323, 23)
+        TextBox3.TabIndex = 19
+        TextBox3.Text = "<Click To Set>"
+        ' 
+        ' lblStartTime
+        ' 
+        lblStartTime.Anchor = AnchorStyles.Left
+        lblStartTime.AutoSize = True
+        lblStartTime.Location = New Point(4, 98)
+        lblStartTime.Name = "lblStartTime"
+        lblStartTime.Size = New Size(63, 15)
+        lblStartTime.TabIndex = 18
+        lblStartTime.Text = "Start Time:"
+        ' 
+        ' TextBox2
+        ' 
+        TextBox2.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        TextBox2.Location = New Point(4, 52)
+        TextBox2.Multiline = True
+        TextBox2.Name = "TextBox2"
+        TextBox2.Size = New Size(323, 23)
+        TextBox2.TabIndex = 4
+        TextBox2.Text = "<Desc>"
+        ' 
+        ' TextBox1
+        ' 
+        TextBox1.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        TextBox1.Location = New Point(4, 10)
+        TextBox1.Name = "TextBox1"
+        TextBox1.Size = New Size(323, 23)
+        TextBox1.TabIndex = 3
+        TextBox1.Text = "<INC #>"
+        ' 
+        ' TableLayoutPanel2
+        ' 
+        TableLayoutPanel2.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel2.ColumnCount = 1
+        TableLayoutPanel2.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        TableLayoutPanel2.Controls.Add(TableLayoutPanel3, 0, 0)
+        TableLayoutPanel2.Controls.Add(TableLayoutPanel6, 0, 1)
+        TableLayoutPanel2.Dock = DockStyle.Fill
+        TableLayoutPanel2.Location = New Point(3, 186)
+        TableLayoutPanel2.Name = "TableLayoutPanel2"
+        TableLayoutPanel2.RowCount = 2
+        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Absolute, 40F))
+        TableLayoutPanel2.Size = New Size(616, 546)
+        TableLayoutPanel2.TabIndex = 1
+        ' 
+        ' TableLayoutPanel3
+        ' 
+        TableLayoutPanel3.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel3.ColumnCount = 2
+        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 80F))
+        TableLayoutPanel3.Controls.Add(lblBusinessImpact, 0, 0)
+        TableLayoutPanel3.Controls.Add(lblFindings, 0, 1)
+        TableLayoutPanel3.Dock = DockStyle.Fill
+        TableLayoutPanel3.Location = New Point(4, 4)
+        TableLayoutPanel3.Name = "TableLayoutPanel3"
+        TableLayoutPanel3.RowCount = 2
+        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 80F))
+        TableLayoutPanel3.Size = New Size(608, 497)
+        TableLayoutPanel3.TabIndex = 0
+        ' 
+        ' lblBusinessImpact
+        ' 
+        lblBusinessImpact.Anchor = AnchorStyles.None
+        lblBusinessImpact.AutoSize = True
+        lblBusinessImpact.Location = New Point(14, 42)
+        lblBusinessImpact.Name = "lblBusinessImpact"
+        lblBusinessImpact.Size = New Size(95, 15)
+        lblBusinessImpact.TabIndex = 17
+        lblBusinessImpact.Text = "Business Impact:"
+        ' 
+        ' lblFindings
+        ' 
+        lblFindings.Anchor = AnchorStyles.None
+        lblFindings.AutoSize = True
+        lblFindings.Location = New Point(13, 290)
+        lblFindings.Name = "lblFindings"
+        lblFindings.Size = New Size(97, 15)
+        lblFindings.TabIndex = 18
+        lblFindings.Text = "Findings / Notes:"
+        ' 
+        ' TableLayoutPanel6
+        ' 
+        TableLayoutPanel6.ColumnCount = 4
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel6.Controls.Add(btnFindings, 3, 0)
+        TableLayoutPanel6.Controls.Add(btnPromoted, 1, 0)
+        TableLayoutPanel6.Controls.Add(btnPrio, 0, 0)
+        TableLayoutPanel6.Controls.Add(btnBusinessImpact, 2, 0)
+        TableLayoutPanel6.Dock = DockStyle.Fill
+        TableLayoutPanel6.Location = New Point(4, 508)
+        TableLayoutPanel6.Name = "TableLayoutPanel6"
+        TableLayoutPanel6.RowCount = 1
+        TableLayoutPanel6.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel6.Size = New Size(608, 34)
+        TableLayoutPanel6.TabIndex = 1
+        ' 
+        ' btnFindings
+        ' 
+        btnFindings.Anchor = AnchorStyles.None
+        btnFindings.Location = New Point(485, 5)
+        btnFindings.Name = "btnFindings"
+        btnFindings.Size = New Size(93, 23)
+        btnFindings.TabIndex = 3
+        btnFindings.Text = "Add Findings"
+        btnFindings.UseVisualStyleBackColor = True
+        ' 
+        ' btnPromoted
+        ' 
+        btnPromoted.Anchor = AnchorStyles.None
+        btnPromoted.Location = New Point(190, 5)
+        btnPromoted.Name = "btnPromoted"
+        btnPromoted.Size = New Size(75, 23)
+        btnPromoted.TabIndex = 1
+        btnPromoted.Text = "Promoted"
+        btnPromoted.UseVisualStyleBackColor = True
+        ' 
+        ' btnPrio
+        ' 
+        btnPrio.Anchor = AnchorStyles.None
+        btnPrio.Location = New Point(38, 5)
+        btnPrio.Name = "btnPrio"
+        btnPrio.Size = New Size(75, 23)
+        btnPrio.TabIndex = 0
+        btnPrio.Text = "Raise to P1"
+        btnPrio.UseVisualStyleBackColor = True
+        ' 
+        ' btnBusinessImpact
+        ' 
+        btnBusinessImpact.Anchor = AnchorStyles.None
+        btnBusinessImpact.Location = New Point(325, 5)
+        btnBusinessImpact.Name = "btnBusinessImpact"
+        btnBusinessImpact.Size = New Size(109, 23)
+        btnBusinessImpact.TabIndex = 2
+        btnBusinessImpact.Text = "Add/Edit Impact"
+        btnBusinessImpact.UseVisualStyleBackColor = True
+        ' 
+        ' TableLayoutPanel4
+        ' 
+        TableLayoutPanel4.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel4.ColumnCount = 3
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        TableLayoutPanel4.Controls.Add(lblCCEngagementDurationTimer, 2, 3)
+        TableLayoutPanel4.Controls.Add(lblIssueDurationTimer, 2, 1)
+        TableLayoutPanel4.Controls.Add(lblIssueDuration, 2, 0)
+        TableLayoutPanel4.Controls.Add(TextBox15, 1, 3)
+        TableLayoutPanel4.Controls.Add(tbLogisticsLead, 1, 2)
+        TableLayoutPanel4.Controls.Add(tbCommsLead, 1, 1)
+        TableLayoutPanel4.Controls.Add(tbCommander, 1, 0)
+        TableLayoutPanel4.Controls.Add(lblCommsLead, 0, 1)
+        TableLayoutPanel4.Controls.Add(lblLogisticsLead, 0, 2)
+        TableLayoutPanel4.Controls.Add(lblTechnicalLead, 0, 3)
+        TableLayoutPanel4.Controls.Add(lblCCEngagementDuration, 2, 2)
+        TableLayoutPanel4.Controls.Add(lblCommander, 0, 0)
+        TableLayoutPanel4.Dock = DockStyle.Fill
+        TableLayoutPanel4.Location = New Point(625, 3)
+        TableLayoutPanel4.Name = "TableLayoutPanel4"
+        TableLayoutPanel4.RowCount = 4
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Absolute, 20F))
+        TableLayoutPanel4.Size = New Size(616, 177)
+        TableLayoutPanel4.TabIndex = 2
+        ' 
+        ' lblCCEngagementDurationTimer
+        ' 
+        lblCCEngagementDurationTimer.Anchor = AnchorStyles.None
+        lblCCEngagementDurationTimer.AutoSize = True
+        lblCCEngagementDurationTimer.Location = New Point(350, 147)
+        lblCCEngagementDurationTimer.Name = "lblCCEngagementDurationTimer"
+        lblCCEngagementDurationTimer.Size = New Size(223, 15)
+        lblCCEngagementDurationTimer.TabIndex = 19
+        lblCCEngagementDurationTimer.Text = "<CC Engagement Duration Placeholder>"
+        ' 
+        ' lblIssueDurationTimer
+        ' 
+        lblIssueDurationTimer.Anchor = AnchorStyles.None
+        lblIssueDurationTimer.AutoSize = True
+        lblIssueDurationTimer.Location = New Point(380, 59)
+        lblIssueDurationTimer.Name = "lblIssueDurationTimer"
+        lblIssueDurationTimer.Size = New Size(163, 15)
+        lblIssueDurationTimer.TabIndex = 18
+        lblIssueDurationTimer.Text = "<Issue Duration Placeholder>"
+        ' 
+        ' lblIssueDuration
+        ' 
+        lblIssueDuration.Anchor = AnchorStyles.None
+        lblIssueDuration.AutoSize = True
+        lblIssueDuration.Location = New Point(419, 15)
+        lblIssueDuration.Name = "lblIssueDuration"
+        lblIssueDuration.Size = New Size(85, 15)
+        lblIssueDuration.TabIndex = 16
+        lblIssueDuration.Text = "Issue Duration:"
+        ' 
+        ' TextBox15
+        ' 
+        TextBox15.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        TextBox15.Location = New Point(158, 143)
+        TextBox15.Name = "TextBox15"
+        TextBox15.Size = New Size(147, 23)
+        TextBox15.TabIndex = 11
+        ' 
+        ' tbLogisticsLead
+        ' 
+        tbLogisticsLead.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        tbLogisticsLead.Location = New Point(158, 99)
+        tbLogisticsLead.Name = "tbLogisticsLead"
+        tbLogisticsLead.Size = New Size(147, 23)
+        tbLogisticsLead.TabIndex = 8
+        ' 
+        ' tbCommsLead
+        ' 
+        tbCommsLead.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        tbCommsLead.Location = New Point(158, 55)
+        tbCommsLead.Name = "tbCommsLead"
+        tbCommsLead.Size = New Size(147, 23)
+        tbCommsLead.TabIndex = 5
+        ' 
+        ' tbCommander
+        ' 
+        tbCommander.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        tbCommander.Location = New Point(158, 11)
+        tbCommander.Name = "tbCommander"
+        tbCommander.Size = New Size(147, 23)
+        tbCommander.TabIndex = 2
+        ' 
+        ' lblCommsLead
+        ' 
+        lblCommsLead.Anchor = AnchorStyles.Left
+        lblCommsLead.AutoSize = True
+        lblCommsLead.Location = New Point(4, 59)
+        lblCommsLead.Name = "lblCommsLead"
+        lblCommsLead.Size = New Size(130, 15)
+        lblCommsLead.TabIndex = 13
+        lblCommsLead.Text = "Communications Lead:"
+        ' 
+        ' lblLogisticsLead
+        ' 
+        lblLogisticsLead.Anchor = AnchorStyles.Left
+        lblLogisticsLead.AutoSize = True
+        lblLogisticsLead.Location = New Point(4, 103)
+        lblLogisticsLead.Name = "lblLogisticsLead"
+        lblLogisticsLead.Size = New Size(84, 15)
+        lblLogisticsLead.TabIndex = 14
+        lblLogisticsLead.Text = "Logistics Lead:"
+        ' 
+        ' lblTechnicalLead
+        ' 
+        lblTechnicalLead.Anchor = AnchorStyles.Left
+        lblTechnicalLead.AutoSize = True
+        lblTechnicalLead.Location = New Point(4, 147)
+        lblTechnicalLead.Name = "lblTechnicalLead"
+        lblTechnicalLead.Size = New Size(81, 15)
+        lblTechnicalLead.TabIndex = 15
+        lblTechnicalLead.Text = "TechnicalLead"
+        ' 
+        ' lblCCEngagementDuration
+        ' 
+        lblCCEngagementDuration.Anchor = AnchorStyles.None
+        lblCCEngagementDuration.AutoSize = True
+        lblCCEngagementDuration.Location = New Point(389, 103)
+        lblCCEngagementDuration.Name = "lblCCEngagementDuration"
+        lblCCEngagementDuration.Size = New Size(145, 15)
+        lblCCEngagementDuration.TabIndex = 17
+        lblCCEngagementDuration.Text = "CC Engagement Duration:"
+        ' 
+        ' lblCommander
+        ' 
+        lblCommander.Anchor = AnchorStyles.Left
+        lblCommander.AutoSize = True
+        lblCommander.Location = New Point(4, 15)
+        lblCommander.Name = "lblCommander"
+        lblCommander.Size = New Size(123, 15)
+        lblCommander.TabIndex = 12
+        lblCommander.Text = "Incident Commander:"
+        ' 
+        ' Timer1
+        ' 
         ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        ClientSize = New Size(800, 450)
-        Controls.Add(Label1)
+        ClientSize = New Size(1250, 741)
+        Controls.Add(tlpMain)
         Name = "Form1"
-        Text = "Form1"
+        Text = "LiveView Console"
+        tlpMain.ResumeLayout(False)
+        tlpInner.ResumeLayout(False)
+        TableLayoutPanel5.ResumeLayout(False)
+        TableLayoutPanel8.ResumeLayout(False)
+        TableLayoutPanel8.PerformLayout()
+        TableLayoutPanel9.ResumeLayout(False)
+        TableLayoutPanel1.ResumeLayout(False)
+        picboxPrio.ResumeLayout(False)
+        picboxPrio.PerformLayout()
+        CType(PictureBox1, ComponentModel.ISupportInitialize).EndInit()
+        CType(picboxMIState, ComponentModel.ISupportInitialize).EndInit()
+        TableLayoutPanel7.ResumeLayout(False)
+        TableLayoutPanel7.PerformLayout()
+        TableLayoutPanel2.ResumeLayout(False)
+        TableLayoutPanel3.ResumeLayout(False)
+        TableLayoutPanel3.PerformLayout()
+        TableLayoutPanel6.ResumeLayout(False)
+        TableLayoutPanel4.ResumeLayout(False)
+        TableLayoutPanel4.PerformLayout()
         ResumeLayout(False)
-        PerformLayout()
     End Sub
-
+    Friend WithEvents tlpMain As TableLayoutPanel
+    Friend WithEvents tlpInner As TableLayoutPanel
+    Friend WithEvents Timer1 As Timer
+    Friend WithEvents TableLayoutPanel1 As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel4 As TableLayoutPanel
+    Friend WithEvents TextBox15 As TextBox
+    Friend WithEvents tbLogisticsLead As TextBox
+    Friend WithEvents tbCommsLead As TextBox
+    Friend WithEvents tbCommander As TextBox
+    Friend WithEvents lblCommander As Label
+    Friend WithEvents lblCommsLead As Label
+    Friend WithEvents lblLogisticsLead As Label
+    Friend WithEvents lblTechnicalLead As Label
+    Friend WithEvents lblCCEngagementDurationTimer As Label
+    Friend WithEvents lblIssueDurationTimer As Label
+    Friend WithEvents lblIssueDuration As Label
+    Friend WithEvents lblCCEngagementDuration As Label
+    Friend WithEvents picboxPrio As TableLayoutPanel
+    Friend WithEvents lblMIState As Label
+    Friend WithEvents lblPrio As Label
+    Friend WithEvents PictureBox1 As PictureBox
+    Friend WithEvents picboxMIState As PictureBox
+    Friend WithEvents TableLayoutPanel7 As TableLayoutPanel
+    Friend WithEvents TextBox3 As TextBox
+    Friend WithEvents lblStartTime As Label
+    Friend WithEvents TextBox2 As TextBox
+    Friend WithEvents TextBox1 As TextBox
+    Friend WithEvents TableLayoutPanel2 As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel3 As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel6 As TableLayoutPanel
+    Friend WithEvents lblBusinessImpact As Label
+    Friend WithEvents lblFindings As Label
+    Friend WithEvents btnFindings As Button
+    Friend WithEvents btnPromoted As Button
+    Friend WithEvents btnPrio As Button
+    Friend WithEvents btnBusinessImpact As Button
+    Friend WithEvents TableLayoutPanel5 As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel8 As TableLayoutPanel
     Friend WithEvents Label1 As Label
+    Friend WithEvents Label2 As Label
+    Friend WithEvents TableLayoutPanel9 As TableLayoutPanel
+    Friend WithEvents Button1 As Button
+    Friend WithEvents Button4 As Button
 
 End Class
