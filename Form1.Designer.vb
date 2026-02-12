@@ -27,10 +27,14 @@ Partial Class Form1
         tlpInner = New TableLayoutPanel()
         TableLayoutPanel5 = New TableLayoutPanel()
         TableLayoutPanel8 = New TableLayoutPanel()
-        Label2 = New Label()
+        pnlActionItemsB = New Panel()
+        tlpActionItemsB = New TableLayoutPanel()
+        TableLayoutPanel10 = New TableLayoutPanel()
+        pnlTeamEngaged = New Panel()
+        tlpTeamEngaged = New TableLayoutPanel()
         TableLayoutPanel9 = New TableLayoutPanel()
         btnAddActionItem = New Button()
-        Button4 = New Button()
+        btnTeamEngaged = New Button()
         TableLayoutPanel1 = New TableLayoutPanel()
         picboxPrio = New TableLayoutPanel()
         lblMIState = New Label()
@@ -38,7 +42,7 @@ Partial Class Form1
         pbPrio = New PictureBox()
         picboxMIState = New PictureBox()
         TableLayoutPanel7 = New TableLayoutPanel()
-        TextBox3 = New TextBox()
+        tbStartTime = New TextBox()
         lblStartTime = New Label()
         TextBox2 = New TextBox()
         TextBox1 = New TextBox()
@@ -67,12 +71,13 @@ Partial Class Form1
         lblCCEngagementDuration = New Label()
         lblCommander = New Label()
         Timer1 = New Timer(components)
-        pnlActionItemsB = New Panel()
-        tlpActionItemsB = New TableLayoutPanel()
         tlpMain.SuspendLayout()
         tlpInner.SuspendLayout()
         TableLayoutPanel5.SuspendLayout()
         TableLayoutPanel8.SuspendLayout()
+        pnlActionItemsB.SuspendLayout()
+        TableLayoutPanel10.SuspendLayout()
+        pnlTeamEngaged.SuspendLayout()
         TableLayoutPanel9.SuspendLayout()
         TableLayoutPanel1.SuspendLayout()
         picboxPrio.SuspendLayout()
@@ -84,7 +89,6 @@ Partial Class Form1
         pnlFindings.SuspendLayout()
         TableLayoutPanel6.SuspendLayout()
         TableLayoutPanel4.SuspendLayout()
-        pnlActionItemsB.SuspendLayout()
         SuspendLayout()
         ' 
         ' tlpMain
@@ -139,26 +143,84 @@ Partial Class Form1
         TableLayoutPanel8.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel8.ColumnCount = 1
         TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        TableLayoutPanel8.Controls.Add(Label2, 0, 1)
         TableLayoutPanel8.Controls.Add(pnlActionItemsB, 0, 0)
+        TableLayoutPanel8.Controls.Add(TableLayoutPanel10, 0, 1)
         TableLayoutPanel8.Dock = DockStyle.Fill
         TableLayoutPanel8.Location = New Point(4, 4)
         TableLayoutPanel8.Name = "TableLayoutPanel8"
         TableLayoutPanel8.RowCount = 2
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 60F))
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 40F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
         TableLayoutPanel8.Size = New Size(608, 497)
         TableLayoutPanel8.TabIndex = 0
         ' 
-        ' Label2
+        ' pnlActionItemsB
         ' 
-        Label2.Anchor = AnchorStyles.None
-        Label2.AutoSize = True
-        Label2.Location = New Point(244, 389)
-        Label2.Name = "Label2"
-        Label2.Size = New Size(120, 15)
-        Label2.TabIndex = 18
-        Label2.Text = "Placeholder for Scrub"
+        pnlActionItemsB.AutoScroll = True
+        pnlActionItemsB.Controls.Add(tlpActionItemsB)
+        pnlActionItemsB.Dock = DockStyle.Fill
+        pnlActionItemsB.Location = New Point(4, 4)
+        pnlActionItemsB.Name = "pnlActionItemsB"
+        pnlActionItemsB.Size = New Size(600, 241)
+        pnlActionItemsB.TabIndex = 19
+        ' 
+        ' tlpActionItemsB
+        ' 
+        tlpActionItemsB.AutoSize = True
+        tlpActionItemsB.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpActionItemsB.ColumnCount = 5
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 148F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 116F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 89F))
+        tlpActionItemsB.Dock = DockStyle.Top
+        tlpActionItemsB.Location = New Point(0, 0)
+        tlpActionItemsB.Name = "tlpActionItemsB"
+        tlpActionItemsB.RowCount = 1
+        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.Size = New Size(600, 0)
+        tlpActionItemsB.TabIndex = 0
+        ' 
+        ' TableLayoutPanel10
+        ' 
+        TableLayoutPanel10.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel10.ColumnCount = 2
+        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 60F))
+        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 40F))
+        TableLayoutPanel10.Controls.Add(pnlTeamEngaged, 0, 0)
+        TableLayoutPanel10.Dock = DockStyle.Fill
+        TableLayoutPanel10.Location = New Point(4, 252)
+        TableLayoutPanel10.Name = "TableLayoutPanel10"
+        TableLayoutPanel10.RowCount = 1
+        TableLayoutPanel10.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel10.Size = New Size(600, 241)
+        TableLayoutPanel10.TabIndex = 20
+        ' 
+        ' pnlTeamEngaged
+        ' 
+        pnlTeamEngaged.AutoScroll = True
+        pnlTeamEngaged.Controls.Add(tlpTeamEngaged)
+        pnlTeamEngaged.Dock = DockStyle.Fill
+        pnlTeamEngaged.Location = New Point(4, 4)
+        pnlTeamEngaged.Name = "pnlTeamEngaged"
+        pnlTeamEngaged.Size = New Size(352, 233)
+        pnlTeamEngaged.TabIndex = 0
+        ' 
+        ' tlpTeamEngaged
+        ' 
+        tlpTeamEngaged.AutoSize = True
+        tlpTeamEngaged.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpTeamEngaged.ColumnCount = 2
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpTeamEngaged.Dock = DockStyle.Top
+        tlpTeamEngaged.Location = New Point(0, 0)
+        tlpTeamEngaged.Name = "tlpTeamEngaged"
+        tlpTeamEngaged.RowCount = 1
+        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpTeamEngaged.Size = New Size(352, 0)
+        tlpTeamEngaged.TabIndex = 0
         ' 
         ' TableLayoutPanel9
         ' 
@@ -168,7 +230,7 @@ Partial Class Form1
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.Controls.Add(btnAddActionItem, 3, 0)
-        TableLayoutPanel9.Controls.Add(Button4, 2, 0)
+        TableLayoutPanel9.Controls.Add(btnTeamEngaged, 2, 0)
         TableLayoutPanel9.Dock = DockStyle.Fill
         TableLayoutPanel9.Location = New Point(4, 508)
         TableLayoutPanel9.Name = "TableLayoutPanel9"
@@ -187,15 +249,15 @@ Partial Class Form1
         btnAddActionItem.Text = "Add Action Item"
         btnAddActionItem.UseVisualStyleBackColor = True
         ' 
-        ' Button4
+        ' btnTeamEngaged
         ' 
-        Button4.Anchor = AnchorStyles.None
-        Button4.Location = New Point(325, 5)
-        Button4.Name = "Button4"
-        Button4.Size = New Size(109, 23)
-        Button4.TabIndex = 2
-        Button4.Text = "Add/Edit Impact"
-        Button4.UseVisualStyleBackColor = True
+        btnTeamEngaged.Anchor = AnchorStyles.None
+        btnTeamEngaged.Location = New Point(325, 5)
+        btnTeamEngaged.Name = "btnTeamEngaged"
+        btnTeamEngaged.Size = New Size(109, 23)
+        btnTeamEngaged.TabIndex = 2
+        btnTeamEngaged.Text = "Add Team"
+        btnTeamEngaged.UseVisualStyleBackColor = True
         ' 
         ' TableLayoutPanel1
         ' 
@@ -279,7 +341,7 @@ Partial Class Form1
         TableLayoutPanel7.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel7.ColumnCount = 1
         TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-        TableLayoutPanel7.Controls.Add(TextBox3, 0, 3)
+        TableLayoutPanel7.Controls.Add(tbStartTime, 0, 3)
         TableLayoutPanel7.Controls.Add(lblStartTime, 0, 2)
         TableLayoutPanel7.Controls.Add(TextBox2, 0, 1)
         TableLayoutPanel7.Controls.Add(TextBox1, 0, 0)
@@ -294,14 +356,14 @@ Partial Class Form1
         TableLayoutPanel7.Size = New Size(331, 169)
         TableLayoutPanel7.TabIndex = 1
         ' 
-        ' TextBox3
+        ' tbStartTime
         ' 
-        TextBox3.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        TextBox3.Location = New Point(4, 136)
-        TextBox3.Name = "TextBox3"
-        TextBox3.Size = New Size(323, 23)
-        TextBox3.TabIndex = 19
-        TextBox3.Text = "<Click To Set>"
+        tbStartTime.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        tbStartTime.Location = New Point(4, 136)
+        tbStartTime.Name = "tbStartTime"
+        tbStartTime.Size = New Size(323, 23)
+        tbStartTime.TabIndex = 19
+        tbStartTime.Text = "<Click To Set>"
         ' 
         ' lblStartTime
         ' 
@@ -615,34 +677,6 @@ Partial Class Form1
         ' Timer1
         ' 
         ' 
-        ' pnlActionItemsB
-        ' 
-        pnlActionItemsB.AutoScroll = True
-        pnlActionItemsB.Controls.Add(tlpActionItemsB)
-        pnlActionItemsB.Dock = DockStyle.Fill
-        pnlActionItemsB.Location = New Point(4, 4)
-        pnlActionItemsB.Name = "pnlActionItemsB"
-        pnlActionItemsB.Size = New Size(600, 290)
-        pnlActionItemsB.TabIndex = 19
-        ' 
-        ' tlpActionItemsB
-        ' 
-        tlpActionItemsB.AutoSize = True
-        tlpActionItemsB.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        tlpActionItemsB.ColumnCount = 5
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 148F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 116F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 89F))
-        tlpActionItemsB.Dock = DockStyle.Top
-        tlpActionItemsB.Location = New Point(0, 0)
-        tlpActionItemsB.Name = "tlpActionItemsB"
-        tlpActionItemsB.RowCount = 1
-        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
-        tlpActionItemsB.Size = New Size(600, 0)
-        tlpActionItemsB.TabIndex = 0
-        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -655,7 +689,11 @@ Partial Class Form1
         tlpInner.ResumeLayout(False)
         TableLayoutPanel5.ResumeLayout(False)
         TableLayoutPanel8.ResumeLayout(False)
-        TableLayoutPanel8.PerformLayout()
+        pnlActionItemsB.ResumeLayout(False)
+        pnlActionItemsB.PerformLayout()
+        TableLayoutPanel10.ResumeLayout(False)
+        pnlTeamEngaged.ResumeLayout(False)
+        pnlTeamEngaged.PerformLayout()
         TableLayoutPanel9.ResumeLayout(False)
         TableLayoutPanel1.ResumeLayout(False)
         picboxPrio.ResumeLayout(False)
@@ -671,8 +709,6 @@ Partial Class Form1
         TableLayoutPanel6.ResumeLayout(False)
         TableLayoutPanel4.ResumeLayout(False)
         TableLayoutPanel4.PerformLayout()
-        pnlActionItemsB.ResumeLayout(False)
-        pnlActionItemsB.PerformLayout()
         ResumeLayout(False)
     End Sub
     Friend WithEvents tlpMain As TableLayoutPanel
@@ -698,7 +734,7 @@ Partial Class Form1
     Friend WithEvents pbPrio As PictureBox
     Friend WithEvents picboxMIState As PictureBox
     Friend WithEvents TableLayoutPanel7 As TableLayoutPanel
-    Friend WithEvents TextBox3 As TextBox
+    Friend WithEvents tbStartTime As TextBox
     Friend WithEvents lblStartTime As Label
     Friend WithEvents TextBox2 As TextBox
     Friend WithEvents TextBox1 As TextBox
@@ -713,13 +749,15 @@ Partial Class Form1
     Friend WithEvents btnBusinessImpact As Button
     Friend WithEvents TableLayoutPanel5 As TableLayoutPanel
     Friend WithEvents TableLayoutPanel8 As TableLayoutPanel
-    Friend WithEvents Label2 As Label
     Friend WithEvents TableLayoutPanel9 As TableLayoutPanel
     Friend WithEvents btnAddActionItem As Button
-    Friend WithEvents Button4 As Button
+    Friend WithEvents btnTeamEngaged As Button
     Friend WithEvents pnlFindings As Panel
     Friend WithEvents tlpFindings As TableLayoutPanel
     Friend WithEvents pnlActionItemsB As Panel
     Friend WithEvents tlpActionItemsB As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel10 As TableLayoutPanel
+    Friend WithEvents pnlTeamEngaged As Panel
+    Friend WithEvents tlpTeamEngaged As TableLayoutPanel
 
 End Class

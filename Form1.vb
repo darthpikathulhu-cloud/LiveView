@@ -24,16 +24,6 @@ Public Class Form1
     Private showingImage1 As Boolean = True
     Private showingImage2 As Boolean = True
 
-    'Date Picker for Start Time
-    Private WithEvents dtPicker As New WF.DateTimePicker() With {
-        .Visible = False,
-        .Format = WF.DateTimePickerFormat.Custom,
-        .CustomFormat = "yyyy-MM-dd HH:mm"
-    }
-
-
-
-
 
 
     Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
@@ -68,9 +58,7 @@ Public Class Form1
         showingImage2 = Not showingImage2
     End Sub
 
-
-
-
+    ' == Findings Section == '
 
     ' Track the live input row controls
     Private currentInputBox As TextBox
@@ -88,6 +76,8 @@ Public Class Form1
 
         InitActionItemsTable_B()
         AddInputRow_ActionItems_B()
+
+        EnsureInitialized_TE2()
     End Sub
 
     Private Sub InitFindingsTable()
@@ -375,6 +365,200 @@ Public Class Form1
 
 
 
+    ' == Team Engaged == '
+
+
+
+
+    ' ---- Layout constants (TE2) ----
+    Private Const TE2_MARGIN As Integer = 2
+    Private Const TE2_INPUT_HEIGHT As Integer = 26
+
+    ' ---- Column style constants (percent widths) ----
+    Private Const TE2_COL_TEAM_PERCENT As Single = 60.0F
+    Private Const TE2_COL_TIME_PERCENT As Single = 40.0F
+
+    ' ---- Live input row references (TE2) ----
+    Private te2_TeamTB As TextBox
+    Private te2_TimeTB As TextBox
+
+    ' ---- Initialization guard ----
+    Private te2_IsInitialized As Boolean = False
+
+    ' =========================
+    ' A) Initialize on load
+    ' =========================
+    'Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    ' This ensures headers + the FIRST input row are created immediately.
+
+    'End Sub
+
+    ' =========================
+    ' (Alternative) B) Initialize in constructor:
+    ' Public Sub New()
+    '     InitializeComponent()
+    '     EnsureInitialized_TE2()
+    ' End Sub
+    ' =========================
+
+    ' Public: safe to call multiple times (won’t double-init)
+    Public Sub EnsureInitialized_TE2()
+        If te2_IsInitialized Then Return
+        InitTeamEngagedTable_TE2()
+        AddInputRow_TeamEngaged_TE2() ' <-- creates the FIRST input row
+        te2_IsInitialized = True
+    End Sub
+
+    ' -------------------------------------------------
+    ' Initialize the inner TableLayoutPanel and headers
+    ' -------------------------------------------------
+    Private Sub InitTeamEngagedTable_TE2()
+        ' Ensure the outer panel scrolls
+        pnlTeamEngaged.AutoScroll = True
+        pnlTeamEngaged.Dock = DockStyle.Fill
+
+        tlpTeamEngaged.SuspendLayout()
+
+        tlpTeamEngaged.GrowStyle = TableLayoutPanelGrowStyle.AddRows
+        tlpTeamEngaged.AutoSize = True
+        tlpTeamEngaged.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpTeamEngaged.Dock = DockStyle.Top
+        tlpTeamEngaged.Padding = New Padding(0)
+        tlpTeamEngaged.Margin = New Padding(0)
+        tlpTeamEngaged.CellBorderStyle = TableLayoutPanelCellBorderStyle.None
+
+        ' 2 columns with Percent widths: 60% | 40%
+        tlpTeamEngaged.ColumnCount = 2
+        tlpTeamEngaged.ColumnStyles.Clear()
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, TE2_COL_TEAM_PERCENT)) ' Team
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, TE2_COL_TIME_PERCENT)) ' Time Engaged
+
+        ' Clear & add header row
+        tlpTeamEngaged.RowCount = 0
+        tlpTeamEngaged.RowStyles.Clear()
+
+        Dim r As Integer = tlpTeamEngaged.RowCount
+        tlpTeamEngaged.RowCount += 1
+        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+        Dim hdrTeam As New Label() With {
+            .Text = "Team",
+            .AutoSize = True,
+            .Font = New Font(Me.Font, FontStyle.Bold),
+            .Margin = New Padding(TE2_MARGIN, 0, TE2_MARGIN, TE2_MARGIN)
+        }
+        Dim hdrTime As New Label() With {
+            .Text = "Time Engaged",
+            .AutoSize = True,
+            .Font = New Font(Me.Font, FontStyle.Bold),
+            .Margin = New Padding(TE2_MARGIN, 0, TE2_MARGIN, TE2_MARGIN)
+        }
+
+        tlpTeamEngaged.Controls.Add(hdrTeam, 0, r)
+        tlpTeamEngaged.Controls.Add(hdrTime, 1, r)
+
+        tlpTeamEngaged.ResumeLayout()
+    End Sub
+
+    ' -------------------------------------------------
+    ' Add a new (live) input row of TextBoxes
+    ' -------------------------------------------------
+    Private Sub AddInputRow_TeamEngaged_TE2()
+        tlpTeamEngaged.SuspendLayout()
+
+        Dim r As Integer = tlpTeamEngaged.RowCount
+        tlpTeamEngaged.RowCount += 1
+        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+        te2_TeamTB = CreateCellTextBox_TE2()
+        te2_TimeTB = CreateCellTextBox_TE2()
+
+        ' Optional: let Enter in Time Engaged submit
+        AddHandler te2_TimeTB.KeyDown, AddressOf TE2_SubmitOnEnter
+
+        tlpTeamEngaged.Controls.Add(te2_TeamTB, 0, r)
+        tlpTeamEngaged.Controls.Add(te2_TimeTB, 1, r)
+
+        tlpTeamEngaged.ResumeLayout()
+
+        ' Scroll to and focus the first cell of the new row
+        pnlTeamEngaged.ScrollControlIntoView(te2_TeamTB)
+        te2_TeamTB.Focus()
+    End Sub
+
+    Private Function CreateCellTextBox_TE2() As TextBox
+        Return New TextBox() With {
+            .AutoSize = False,
+            .Multiline = False,
+            .Height = TE2_INPUT_HEIGHT,
+            .Dock = DockStyle.Fill,
+            .BorderStyle = BorderStyle.FixedSingle,
+            .Margin = New Padding(TE2_MARGIN)
+        }
+    End Function
+
+    ' Optional: Press Enter in Time Engaged to submit (Shift+Enter would be newline if Multiline=True)
+    Private Sub TE2_SubmitOnEnter(sender As Object, e As KeyEventArgs)
+        If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
+            e.SuppressKeyPress = True
+            btnTeamEngaged.PerformClick()
+        End If
+    End Sub
+
+    ' -------------------------------------------------
+    ' Button click: VALIDATE, freeze current row, add new row
+    ' -------------------------------------------------
+    Private Sub btnTeamEngaged_Click(sender As Object, e As EventArgs) Handles btnTeamEngaged.Click
+        ' Make sure table is initialized even if user clicks immediately
+        EnsureInitialized_TE2()
+
+        ' Validate both fields are non-empty
+        If Not ValidateNotEmpty_TE2(te2_TeamTB, "Team") Then Exit Sub
+        If Not ValidateNotEmpty_TE2(te2_TimeTB, "Time Engaged") Then Exit Sub
+
+        FreezeCurrentRow_TeamEngaged_TE2()
+        AddInputRow_TeamEngaged_TE2()
+    End Sub
+
+    Private Function ValidateNotEmpty_TE2(tb As TextBox, fieldName As String) As Boolean
+        If tb Is Nothing Then Return False
+        If String.IsNullOrWhiteSpace(tb.Text) Then
+            MessageBox.Show($"Please enter a value for '{fieldName}'.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            tb.Focus()
+            tb.SelectAll()
+            Return False
+        End If
+        Return True
+    End Function
+
+    ' -------------------------------------------------
+    ' Freeze the current live row by making TextBoxes read-only
+    ' -------------------------------------------------
+    Private Sub FreezeCurrentRow_TeamEngaged_TE2()
+        If te2_TeamTB Is Nothing Then Return
+
+        tlpTeamEngaged.SuspendLayout()
+
+        MakeReadOnly_TE2(te2_TeamTB)
+        MakeReadOnly_TE2(te2_TimeTB)
+
+        ' Clear current references so a fresh row can be tracked
+        te2_TeamTB = Nothing
+        te2_TimeTB = Nothing
+
+        tlpTeamEngaged.ResumeLayout()
+    End Sub
+
+    Private Sub MakeReadOnly_TE2(tb As TextBox)
+        If tb Is Nothing Then Return
+        tb.ReadOnly = True
+        tb.BorderStyle = BorderStyle.None
+        tb.BackColor = tlpTeamEngaged.BackColor
+        tb.Margin = New Padding(TE2_MARGIN)
+        ' Keep Dock=Fill so columns stay aligned
+    End Sub
+
+
 
 
     Private Sub btnFindings_Click(sender As Object, e As EventArgs) Handles btnFindings.Click
@@ -426,7 +610,6 @@ Public Class Form1
 
         tlpFindings.ResumeLayout()
     End Sub
-
 
 
 
