@@ -3,6 +3,8 @@ Imports System
 Imports System.Diagnostics
 Imports System.Windows.Forms
 Imports System.ComponentModel
+Imports System.Globalization
+
 
 
 Public Class Form1
@@ -19,11 +21,16 @@ Public Class Form1
     'Private curTimePST As Date = TimeZoneInfo.ConvertTime(curDate, pst)
     'Private curTimeMNL As Date = TimeZoneInfo.ConvertTime(curDate, mnl)
 
+    Private sw As New Stopwatch()
+
     'Image Related
     Private _noteIndex As Integer = 0
     Private showingImage1 As Boolean = True
     Private showingImage2 As Boolean = True
 
+
+    ' Keep the parsed start time here when valid
+    Private _startFrom As DateTime
 
 
     Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
@@ -56,6 +63,7 @@ Public Class Form1
             btnPrio.Text = "Raise to P1"
         End If
         showingImage2 = Not showingImage2
+
     End Sub
 
     ' == Findings Section == '
@@ -70,6 +78,14 @@ Public Class Form1
     Private Const MARGIN_ALL As Integer = 2               ' Tight margins
     ' ==================================================
 
+
+
+
+
+
+
+
+
     Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         InitFindingsTable()
         AddInputRow() ' Initial empty row
@@ -78,7 +94,28 @@ Public Class Form1
         AddInputRow_ActionItems_B()
 
         EnsureInitialized_TE2()
+
+        ValidateAndStartIssueTimer()
+
+        UpdateElapsedLabel(TimeSpan.Zero)
+
+        Timer1.Interval = 100 ' refresh rate (ms)
+        Timer1.Enabled = True
+
+        sw.Start()
+
     End Sub
+
+
+    Private Sub tmrUi_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
+        UpdateElapsedLabel(sw.Elapsed)
+    End Sub
+
+    Private Sub UpdateElapsedLabel(ts As TimeSpan)
+        ' Format: HH:MM:SS — shows hours even when 0 (e.g., 00:00:03)
+        lblCCEngagementDurationTimer.Text = $"{CInt(ts.TotalHours):00}:{ts.Minutes:00}:{ts.Seconds:00}"
+    End Sub
+
 
     Private Sub InitFindingsTable()
         tlpFindings.SuspendLayout()
@@ -259,7 +296,11 @@ Public Class Form1
         ' aiB_TimeStarted.Text = DateTime.Now.ToString("yyyy/MM/dd hh:mm tt")
 
         ' Let Enter in Action Plan submit the row (optional)
+        AddHandler aiB_Team.KeyDown, AddressOf AI_B_SubmitOnEnter
         AddHandler aiB_ActionPlan.KeyDown, AddressOf AI_B_SubmitOnEnter
+        AddHandler aiB_TimeStarted.KeyDown, AddressOf AI_B_SubmitOnEnter
+        AddHandler aiB_ETA.KeyDown, AddressOf AI_B_SubmitOnEnter
+        AddHandler aiB_StatusReason.KeyDown, AddressOf AI_B_SubmitOnEnter
 
         tlpActionItemsB.Controls.Add(aiB_Team, 0, r)
         tlpActionItemsB.Controls.Add(aiB_ActionPlan, 1, r)
@@ -296,7 +337,9 @@ Public Class Form1
     ' -------------------------------------------------
     ' Button click: VALIDATE, freeze current row, add new row
     ' -------------------------------------------------
-    Private Sub btnAddActionItemB_Click(sender As Object, e As EventArgs) Handles btnAddActionItem.Click
+#Disable Warning IDE1006 ' Naming Styles
+    Private Sub btnAddActionItem_Click(sender As Object, e As EventArgs) Handles btnAddActionItem.Click
+#Enable Warning IDE1006 ' Naming Styles
         ' Validate all fields are non-empty
         If Not ValidateRow_B(aiB_Team, "Team") Then Exit Sub
         If Not ValidateRow_B(aiB_ActionPlan, "Action Plan") Then Exit Sub
@@ -342,7 +385,7 @@ Public Class Form1
         MakeReadOnly_B(aiB_ActionPlan)
         MakeReadOnly_B(aiB_TimeStarted)
         MakeReadOnly_B(aiB_ETA)
-        MakeReadOnly_B(aiB_StatusReason)
+        'MakeReadOnly_B(aiB_StatusReason)
 
         ' Clear current references so a fresh row can be tracked
         aiB_Team = Nothing
@@ -474,6 +517,7 @@ Public Class Form1
         te2_TimeTB = CreateCellTextBox_TE2()
 
         ' Optional: let Enter in Time Engaged submit
+        AddHandler te2_TeamTB.KeyDown, AddressOf TE2_SubmitOnEnter
         AddHandler te2_TimeTB.KeyDown, AddressOf TE2_SubmitOnEnter
 
         tlpTeamEngaged.Controls.Add(te2_TeamTB, 0, r)
@@ -609,6 +653,156 @@ Public Class Form1
         currentTsLabel = Nothing
 
         tlpFindings.ResumeLayout()
+    End Sub
+
+
+
+
+
+
+
+
+    Private Sub tbStartTime_Click(sender As Object, e As EventArgs) Handles tbStartTime.Click
+        ' Build a simple dialog on the fly
+        Using dlg As New Form()
+            dlg.Text = "Select Date & Time"
+            dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.MinimizeBox = False
+            dlg.MaximizeBox = False
+            dlg.ShowInTaskbar = False
+            dlg.ClientSize = New Size(360, 110)
+
+            Dim dtp As New DateTimePicker() With {
+                .Format = DateTimePickerFormat.Custom,
+                .CustomFormat = "yyyy/MM/dd hh:mm:ss tt",
+                .ShowUpDown = True,
+                .Left = 12,
+                .Top = 12,
+                .Width = dlg.ClientSize.Width - 24,
+                .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+            }
+
+            ' Initialize from current textbox if parseable
+            Dim initial As DateTime = DateTime.Now
+            Dim parsed As DateTime
+            Dim txt As String = tbStartTime.Text.Trim()
+            If DateTime.TryParseExact(txt, "yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture, DateTimeStyles.None, parsed) Then
+                initial = parsed
+            ElseIf DateTime.TryParse(txt, parsed) Then
+                initial = parsed
+            End If
+            dtp.Value = initial
+
+            Dim btnOK As New Button() With {.Text = "OK", .DialogResult = DialogResult.OK, .Width = 80, .Height = 28}
+            Dim btnCancel As New Button() With {.Text = "Cancel", .DialogResult = DialogResult.Cancel, .Width = 80, .Height = 28}
+
+            ' Button positions (right-aligned)
+            btnCancel.Left = dlg.ClientSize.Width - btnCancel.Width - 12
+            btnOK.Left = btnCancel.Left - btnOK.Width - 8
+            btnOK.Top = 50
+            btnCancel.Top = 50
+
+            dlg.Controls.Add(dtp)
+            dlg.Controls.Add(btnOK)
+            dlg.Controls.Add(btnCancel)
+            dlg.AcceptButton = btnOK
+            dlg.CancelButton = btnCancel
+
+            If dlg.ShowDialog(Me) = DialogResult.OK Then
+                tbStartTime.Text = dtp.Value.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+                ValidateAndStartIssueTimer()
+            End If
+            ValidateAndStartIssueTimer()
+        End Using
+    End Sub
+
+    ' Optional: also show the dialog when the textbox receives focus via Tab
+    Private Sub tbStartTime_Enter(sender As Object, e As EventArgs) Handles tbStartTime.Enter
+        tbStartTime_Click(sender, e)
+    End Sub
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ' When the user finishes editing tbStartTime (focus leaves), re-validate
+    Private Sub tbStartTime_Leave(sender As Object, e As EventArgs) Handles tbStartTime.Leave
+        ValidateAndStartIssueTimer()
+    End Sub
+
+    ' (Optional) If you want to validate on every text change, uncomment:
+    'Private Sub tbStartTime_TextChanged(sender As Object, e As EventArgs) Handles tbStartTime.TextChanged
+    '    ValidateAndStartIssueTimer()
+    'End Sub
+
+    ' Central validation method: parses tbStartTime, starts/stops the timer accordingly
+    Private Sub ValidateAndStartIssueTimer()
+        Dim parsed As DateTime
+
+        ' Try exact format first (matches your picker dialog format)
+        Dim txt As String = tbStartTime.Text.Trim()
+        Dim ok As Boolean =
+            DateTime.TryParseExact(txt,
+                                   "yyyy/MM/dd hh:mm:ss tt",
+                                   CultureInfo.InvariantCulture,
+                                   DateTimeStyles.None,
+                                   parsed)
+
+        ' Fallback to general parse if exact fails (optional; remove if you want strictness)
+        If Not ok Then
+            ok = DateTime.TryParse(txt, parsed)
+        End If
+
+        If ok Then
+            _startFrom = parsed
+            ' Basic sanity: if the time is in the future, display zero elapsed (or you can show negative, but we clamp to zero)
+            If _startFrom > DateTime.Now Then
+                ' You can choose to show "No Valid Start Time" instead if future is considered invalid in your case:
+                ' ShowNoValidStartTime() : Return
+                tmrIssueDuration.Start()
+                UpdateIssueDurationLabel(TimeSpan.Zero)
+            Else
+                tmrIssueDuration.Start()
+                ' Update immediately so user sees the value without waiting for the first tick
+                UpdateIssueDurationLabel(DateTime.Now - _startFrom)
+            End If
+        Else
+            ShowNoValidStartTime()
+        End If
+    End Sub
+
+    Private Sub tmrIssueDuration_Tick(sender As Object, e As EventArgs) Handles tmrIssueDuration.Tick
+        ' Only tick if we have a valid start time; otherwise, the timer should be stopped
+        Dim elapsed As TimeSpan = DateTime.Now - _startFrom
+        If elapsed < TimeSpan.Zero Then elapsed = TimeSpan.Zero ' guard if start is erroneously in the future
+        UpdateIssueDurationLabel(elapsed)
+    End Sub
+
+    Private Sub UpdateIssueDurationLabel(elapsed As TimeSpan)
+        ' Display as DDd HH:MM:SS if days exist; otherwise HH:MM:SS
+        If elapsed.Days > 0 Then
+            lblIssueDurationTimer.Text = $"{elapsed.Days}d {elapsed.Hours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"
+        Else
+            lblIssueDurationTimer.Text = $"{CInt(elapsed.TotalHours):00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"
+        End If
+    End Sub
+
+    Private Sub ShowNoValidStartTime()
+        tmrIssueDuration.Stop()
+        lblIssueDurationTimer.Text = "No Valid Start Time"
     End Sub
 
 

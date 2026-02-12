@@ -71,6 +71,7 @@ Partial Class Form1
         lblCCEngagementDuration = New Label()
         lblCommander = New Label()
         Timer1 = New Timer(components)
+        tmrIssueDuration = New Timer(components)
         tlpMain.SuspendLayout()
         tlpInner.SuspendLayout()
         TableLayoutPanel5.SuspendLayout()
@@ -349,27 +350,27 @@ Partial Class Form1
         TableLayoutPanel7.Location = New Point(4, 4)
         TableLayoutPanel7.Name = "TableLayoutPanel7"
         TableLayoutPanel7.RowCount = 4
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 40F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
         TableLayoutPanel7.Size = New Size(331, 169)
         TableLayoutPanel7.TabIndex = 1
         ' 
         ' tbStartTime
         ' 
         tbStartTime.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbStartTime.Location = New Point(4, 136)
+        tbStartTime.Location = New Point(4, 139)
         tbStartTime.Name = "tbStartTime"
         tbStartTime.Size = New Size(323, 23)
         tbStartTime.TabIndex = 19
-        tbStartTime.Text = "<Click To Set>"
+        tbStartTime.Text = "<Click To Set (MST)>"
         ' 
         ' lblStartTime
         ' 
         lblStartTime.Anchor = AnchorStyles.Left
         lblStartTime.AutoSize = True
-        lblStartTime.Location = New Point(4, 98)
+        lblStartTime.Location = New Point(4, 108)
         lblStartTime.Name = "lblStartTime"
         lblStartTime.Size = New Size(63, 15)
         lblStartTime.TabIndex = 18
@@ -377,18 +378,18 @@ Partial Class Form1
         ' 
         ' TextBox2
         ' 
-        TextBox2.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        TextBox2.Location = New Point(4, 52)
+        TextBox2.Dock = DockStyle.Fill
+        TextBox2.Location = New Point(4, 37)
         TextBox2.Multiline = True
         TextBox2.Name = "TextBox2"
-        TextBox2.Size = New Size(323, 23)
+        TextBox2.Size = New Size(323, 59)
         TextBox2.TabIndex = 4
         TextBox2.Text = "<Desc>"
         ' 
         ' TextBox1
         ' 
         TextBox1.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        TextBox1.Location = New Point(4, 10)
+        TextBox1.Location = New Point(4, 5)
         TextBox1.Name = "TextBox1"
         TextBox1.Size = New Size(323, 23)
         TextBox1.TabIndex = 3
@@ -677,6 +678,10 @@ Partial Class Form1
         ' Timer1
         ' 
         ' 
+        ' tmrIssueDuration
+        ' 
+        tmrIssueDuration.Interval = 500
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -759,5 +764,6 @@ Partial Class Form1
     Friend WithEvents TableLayoutPanel10 As TableLayoutPanel
     Friend WithEvents pnlTeamEngaged As Panel
     Friend WithEvents tlpTeamEngaged As TableLayoutPanel
+    Friend WithEvents tmrIssueDuration As Timer
 
 End Class
