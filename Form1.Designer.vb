@@ -27,10 +27,9 @@ Partial Class Form1
         tlpInner = New TableLayoutPanel()
         TableLayoutPanel5 = New TableLayoutPanel()
         TableLayoutPanel8 = New TableLayoutPanel()
-        Label1 = New Label()
         Label2 = New Label()
         TableLayoutPanel9 = New TableLayoutPanel()
-        Button1 = New Button()
+        btnAddActionItem = New Button()
         Button4 = New Button()
         TableLayoutPanel1 = New TableLayoutPanel()
         picboxPrio = New TableLayoutPanel()
@@ -68,6 +67,8 @@ Partial Class Form1
         lblCCEngagementDuration = New Label()
         lblCommander = New Label()
         Timer1 = New Timer(components)
+        pnlActionItemsB = New Panel()
+        tlpActionItemsB = New TableLayoutPanel()
         tlpMain.SuspendLayout()
         tlpInner.SuspendLayout()
         TableLayoutPanel5.SuspendLayout()
@@ -83,6 +84,7 @@ Partial Class Form1
         pnlFindings.SuspendLayout()
         TableLayoutPanel6.SuspendLayout()
         TableLayoutPanel4.SuspendLayout()
+        pnlActionItemsB.SuspendLayout()
         SuspendLayout()
         ' 
         ' tlpMain
@@ -136,37 +138,27 @@ Partial Class Form1
         ' 
         TableLayoutPanel8.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel8.ColumnCount = 1
-        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
-        TableLayoutPanel8.Controls.Add(Label1, 0, 0)
+        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel8.Controls.Add(Label2, 0, 1)
+        TableLayoutPanel8.Controls.Add(pnlActionItemsB, 0, 0)
         TableLayoutPanel8.Dock = DockStyle.Fill
         TableLayoutPanel8.Location = New Point(4, 4)
         TableLayoutPanel8.Name = "TableLayoutPanel8"
         TableLayoutPanel8.RowCount = 2
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 80F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 60F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 40F))
         TableLayoutPanel8.Size = New Size(608, 497)
         TableLayoutPanel8.TabIndex = 0
-        ' 
-        ' Label1
-        ' 
-        Label1.Anchor = AnchorStyles.None
-        Label1.AutoSize = True
-        Label1.Location = New Point(256, 42)
-        Label1.Name = "Label1"
-        Label1.Size = New Size(95, 15)
-        Label1.TabIndex = 17
-        Label1.Text = "Business Impact:"
         ' 
         ' Label2
         ' 
         Label2.Anchor = AnchorStyles.None
         Label2.AutoSize = True
-        Label2.Location = New Point(255, 290)
+        Label2.Location = New Point(244, 389)
         Label2.Name = "Label2"
-        Label2.Size = New Size(97, 15)
+        Label2.Size = New Size(120, 15)
         Label2.TabIndex = 18
-        Label2.Text = "Findings / Notes:"
+        Label2.Text = "Placeholder for Scrub"
         ' 
         ' TableLayoutPanel9
         ' 
@@ -175,7 +167,7 @@ Partial Class Form1
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
-        TableLayoutPanel9.Controls.Add(Button1, 3, 0)
+        TableLayoutPanel9.Controls.Add(btnAddActionItem, 3, 0)
         TableLayoutPanel9.Controls.Add(Button4, 2, 0)
         TableLayoutPanel9.Dock = DockStyle.Fill
         TableLayoutPanel9.Location = New Point(4, 508)
@@ -185,15 +177,15 @@ Partial Class Form1
         TableLayoutPanel9.Size = New Size(608, 34)
         TableLayoutPanel9.TabIndex = 1
         ' 
-        ' Button1
+        ' btnAddActionItem
         ' 
-        Button1.Anchor = AnchorStyles.None
-        Button1.Location = New Point(485, 5)
-        Button1.Name = "Button1"
-        Button1.Size = New Size(93, 23)
-        Button1.TabIndex = 3
-        Button1.Text = "Add Findings"
-        Button1.UseVisualStyleBackColor = True
+        btnAddActionItem.Anchor = AnchorStyles.None
+        btnAddActionItem.Location = New Point(471, 5)
+        btnAddActionItem.Name = "btnAddActionItem"
+        btnAddActionItem.Size = New Size(121, 23)
+        btnAddActionItem.TabIndex = 3
+        btnAddActionItem.Text = "Add Action Item"
+        btnAddActionItem.UseVisualStyleBackColor = True
         ' 
         ' Button4
         ' 
@@ -623,6 +615,34 @@ Partial Class Form1
         ' Timer1
         ' 
         ' 
+        ' pnlActionItemsB
+        ' 
+        pnlActionItemsB.AutoScroll = True
+        pnlActionItemsB.Controls.Add(tlpActionItemsB)
+        pnlActionItemsB.Dock = DockStyle.Fill
+        pnlActionItemsB.Location = New Point(4, 4)
+        pnlActionItemsB.Name = "pnlActionItemsB"
+        pnlActionItemsB.Size = New Size(600, 290)
+        pnlActionItemsB.TabIndex = 19
+        ' 
+        ' tlpActionItemsB
+        ' 
+        tlpActionItemsB.AutoSize = True
+        tlpActionItemsB.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpActionItemsB.ColumnCount = 5
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 148F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 116F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 89F))
+        tlpActionItemsB.Dock = DockStyle.Top
+        tlpActionItemsB.Location = New Point(0, 0)
+        tlpActionItemsB.Name = "tlpActionItemsB"
+        tlpActionItemsB.RowCount = 1
+        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.Size = New Size(600, 0)
+        tlpActionItemsB.TabIndex = 0
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -651,6 +671,8 @@ Partial Class Form1
         TableLayoutPanel6.ResumeLayout(False)
         TableLayoutPanel4.ResumeLayout(False)
         TableLayoutPanel4.PerformLayout()
+        pnlActionItemsB.ResumeLayout(False)
+        pnlActionItemsB.PerformLayout()
         ResumeLayout(False)
     End Sub
     Friend WithEvents tlpMain As TableLayoutPanel
@@ -691,12 +713,13 @@ Partial Class Form1
     Friend WithEvents btnBusinessImpact As Button
     Friend WithEvents TableLayoutPanel5 As TableLayoutPanel
     Friend WithEvents TableLayoutPanel8 As TableLayoutPanel
-    Friend WithEvents Label1 As Label
     Friend WithEvents Label2 As Label
     Friend WithEvents TableLayoutPanel9 As TableLayoutPanel
-    Friend WithEvents Button1 As Button
+    Friend WithEvents btnAddActionItem As Button
     Friend WithEvents Button4 As Button
     Friend WithEvents pnlFindings As Panel
     Friend WithEvents tlpFindings As TableLayoutPanel
+    Friend WithEvents pnlActionItemsB As Panel
+    Friend WithEvents tlpActionItemsB As TableLayoutPanel
 
 End Class

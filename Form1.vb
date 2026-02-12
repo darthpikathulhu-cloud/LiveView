@@ -77,7 +77,7 @@ Public Class Form1
     Private currentTsLabel As Label
 
     ' ====== Recommended constants you can tweak ======
-    Private Const TIMESTAMP_COL_WIDTH As Single = 140.0F  ' Narrow timestamp column
+    'Private Const TIMESTAMP_COL_WIDTH As Single = 140.0F  ' Narrow timestamp column
     Private Const INPUT_HEIGHT As Integer = 26            ' Compact single-line TextBox height
     Private Const MARGIN_ALL As Integer = 2               ' Tight margins
     ' ==================================================
@@ -85,6 +85,9 @@ Public Class Form1
     Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         InitFindingsTable()
         AddInputRow() ' Initial empty row
+
+        InitActionItemsTable_B()
+        AddInputRow_ActionItems_B()
     End Sub
 
     Private Sub InitFindingsTable()
@@ -103,7 +106,7 @@ Public Class Form1
         tlpFindings.ColumnCount = 2
         tlpFindings.ColumnStyles.Clear()
         tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 70.0F))             ' text
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, TIMESTAMP_COL_WIDTH)) ' timestamp
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 140.0F)) ' timestamp
 
         tlpFindings.RowCount = 0
         tlpFindings.RowStyles.Clear()
@@ -174,6 +177,7 @@ Public Class Form1
         currentInputBox.Focus()
     End Sub
 
+
     ' Press Enter to submit; Shift+Enter would insert newline if Multiline=True later
     Private Sub InputBox_KeyDown(sender As Object, e As KeyEventArgs)
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
@@ -181,6 +185,197 @@ Public Class Form1
             btnFindings.PerformClick()
         End If
     End Sub
+
+
+
+    ' == Action Items Section == '"
+
+
+    Private Const AI_B_MARGIN As Integer = 2
+    Private Const AI_B_INPUT_HEIGHT As Integer = 26
+
+    ' ====== live input row (distinct names) ======
+    Private aiB_Team As TextBox
+    Private aiB_ActionPlan As TextBox
+    Private aiB_TimeStarted As TextBox
+    Private aiB_ETA As TextBox
+    Private aiB_StatusReason As TextBox
+
+    'Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    ' start with one blank row
+    ' End Sub
+
+    ' -------------------------------------------------
+    ' Initialize the inner TableLayoutPanel and headers
+    ' -------------------------------------------------
+    Private Sub InitActionItemsTable_B()
+        tlpActionItemsB.SuspendLayout()
+
+        tlpActionItemsB.GrowStyle = TableLayoutPanelGrowStyle.AddRows
+        tlpActionItemsB.AutoSize = True
+        tlpActionItemsB.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpActionItemsB.Dock = DockStyle.Top
+        tlpActionItemsB.Padding = New Padding(0)
+        tlpActionItemsB.Margin = New Padding(0)
+        tlpActionItemsB.CellBorderStyle = TableLayoutPanelCellBorderStyle.None
+
+        ' 5 percent-based columns: 20% | 50% | 10% | 10% | 10%
+        tlpActionItemsB.ColumnCount = 5
+        tlpActionItemsB.ColumnStyles.Clear()
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F)) ' Team
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F)) ' Action Plan
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' Time Started
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' ETA
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' Status/Reason
+
+        tlpActionItemsB.RowCount = 0
+        tlpActionItemsB.RowStyles.Clear()
+
+        ' Header row
+        Dim headers() As String = {"Team", "Action Plan", "Time Started", "ETA", "Status/Reason"}
+        Dim r As Integer = tlpActionItemsB.RowCount
+        tlpActionItemsB.RowCount += 1
+        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        For c As Integer = 0 To headers.Length - 1
+            Dim hdr As New Label() With {
+                .Text = headers(c),
+                .AutoSize = True,
+                .Font = New Font(Me.Font, FontStyle.Bold),
+                .Margin = New Padding(AI_B_MARGIN, 0, AI_B_MARGIN, AI_B_MARGIN)
+            }
+            tlpActionItemsB.Controls.Add(hdr, c, r)
+        Next
+
+        tlpActionItemsB.ResumeLayout()
+    End Sub
+
+    ' -------------------------------------------------
+    ' Add a new (live) input row of TextBoxes
+    ' -------------------------------------------------
+    Private Sub AddInputRow_ActionItems_B()
+        tlpActionItemsB.SuspendLayout()
+
+        Dim r As Integer = tlpActionItemsB.RowCount
+        tlpActionItemsB.RowCount += 1
+        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+        aiB_Team = CreateCellTextBox_B()
+        aiB_ActionPlan = CreateCellTextBox_B()
+        aiB_TimeStarted = CreateCellTextBox_B()
+        aiB_ETA = CreateCellTextBox_B()
+        aiB_StatusReason = CreateCellTextBox_B()
+
+        ' (Optional) Pre-fill Time Started with current local time in a readable format
+        ' aiB_TimeStarted.Text = DateTime.Now.ToString("yyyy/MM/dd hh:mm tt")
+
+        ' Let Enter in Action Plan submit the row (optional)
+        AddHandler aiB_ActionPlan.KeyDown, AddressOf AI_B_SubmitOnEnter
+
+        tlpActionItemsB.Controls.Add(aiB_Team, 0, r)
+        tlpActionItemsB.Controls.Add(aiB_ActionPlan, 1, r)
+        tlpActionItemsB.Controls.Add(aiB_TimeStarted, 2, r)
+        tlpActionItemsB.Controls.Add(aiB_ETA, 3, r)
+        tlpActionItemsB.Controls.Add(aiB_StatusReason, 4, r)
+
+        tlpActionItemsB.ResumeLayout()
+
+        ' Scroll to and focus the first cell of the new row
+        pnlActionItemsB.ScrollControlIntoView(aiB_Team)
+        aiB_Team.Focus()
+    End Sub
+
+    Private Function CreateCellTextBox_B() As TextBox
+        Return New TextBox() With {
+            .AutoSize = False,
+            .Multiline = False,
+            .Height = AI_B_INPUT_HEIGHT,
+            .Dock = DockStyle.Fill,
+            .BorderStyle = BorderStyle.FixedSingle,
+            .Margin = New Padding(AI_B_MARGIN)
+        }
+    End Function
+
+    ' Optional: Press Enter in Action Plan to submit (Shift+Enter would be newline if Multiline=True)
+    Private Sub AI_B_SubmitOnEnter(sender As Object, e As KeyEventArgs)
+        If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
+            e.SuppressKeyPress = True
+            btnAddActionItem.PerformClick()
+        End If
+    End Sub
+
+    ' -------------------------------------------------
+    ' Button click: VALIDATE, freeze current row, add new row
+    ' -------------------------------------------------
+    Private Sub btnAddActionItemB_Click(sender As Object, e As EventArgs) Handles btnAddActionItem.Click
+        ' Validate all fields are non-empty
+        If Not ValidateRow_B(aiB_Team, "Team") Then Exit Sub
+        If Not ValidateRow_B(aiB_ActionPlan, "Action Plan") Then Exit Sub
+        If Not ValidateRow_B(aiB_TimeStarted, "Time Started") Then Exit Sub
+        If Not ValidateRow_B(aiB_ETA, "ETA") Then Exit Sub
+        If Not ValidateRow_B(aiB_StatusReason, "Status/Reason") Then Exit Sub
+
+        FreezeCurrentRow_ActionItems_B()
+        AddInputRow_ActionItems_B()
+    End Sub
+
+    Private Function ValidateRow_B(tb As TextBox, fieldName As String) As Boolean
+        If tb Is Nothing Then Return False
+        If String.IsNullOrWhiteSpace(tb.Text) Then
+            MessageBox.Show($"Please enter a value for '{fieldName}'.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            tb.Focus()
+            Return False
+        End If
+
+        ' Optional: lightweight date/time validation for Time Started and ETA
+        'If fieldName = "Time Started" OrElse fieldName = "ETA" Then
+        'Dim parsed As DateTime
+        'If Not DateTime.TryParse(tb.Text, parsed) Then
+        'MessageBox.Show($"'{fieldName}' must be a valid date/time (e.g., 2026/02/12 03:45 PM).", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        'tb.Focus()
+        'tb.SelectAll()
+        'Return False
+        'End If
+        'End If
+
+        Return True
+    End Function
+
+    ' -------------------------------------------------
+    ' Freeze the current live row by making TextBoxes read-only
+    ' -------------------------------------------------
+    Private Sub FreezeCurrentRow_ActionItems_B()
+        If aiB_Team Is Nothing Then Return
+
+        tlpActionItemsB.SuspendLayout()
+
+        MakeReadOnly_B(aiB_Team)
+        MakeReadOnly_B(aiB_ActionPlan)
+        MakeReadOnly_B(aiB_TimeStarted)
+        MakeReadOnly_B(aiB_ETA)
+        MakeReadOnly_B(aiB_StatusReason)
+
+        ' Clear current references so a fresh row can be tracked
+        aiB_Team = Nothing
+        aiB_ActionPlan = Nothing
+        aiB_TimeStarted = Nothing
+        aiB_ETA = Nothing
+        aiB_StatusReason = Nothing
+
+        tlpActionItemsB.ResumeLayout()
+    End Sub
+
+    Private Sub MakeReadOnly_B(tb As TextBox)
+        If tb Is Nothing Then Return
+        tb.ReadOnly = True
+        tb.BorderStyle = BorderStyle.None
+        tb.BackColor = tlpActionItemsB.BackColor
+        tb.Margin = New Padding(AI_B_MARGIN)
+        ' Keep Dock=Fill so columns stay aligned
+    End Sub
+
+
+
+
 
     Private Sub btnFindings_Click(sender As Object, e As EventArgs) Handles btnFindings.Click
         If currentInputBox Is Nothing Then Return
