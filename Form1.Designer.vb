@@ -36,7 +36,7 @@ Partial Class Form1
         picboxPrio = New TableLayoutPanel()
         lblMIState = New Label()
         lblPrio = New Label()
-        PictureBox1 = New PictureBox()
+        pbPrio = New PictureBox()
         picboxMIState = New PictureBox()
         TableLayoutPanel7 = New TableLayoutPanel()
         TextBox3 = New TextBox()
@@ -47,6 +47,8 @@ Partial Class Form1
         TableLayoutPanel3 = New TableLayoutPanel()
         lblBusinessImpact = New Label()
         lblFindings = New Label()
+        pnlFindings = New Panel()
+        tlpFindings = New TableLayoutPanel()
         TableLayoutPanel6 = New TableLayoutPanel()
         btnFindings = New Button()
         btnPromoted = New Button()
@@ -73,11 +75,12 @@ Partial Class Form1
         TableLayoutPanel9.SuspendLayout()
         TableLayoutPanel1.SuspendLayout()
         picboxPrio.SuspendLayout()
-        CType(PictureBox1, ComponentModel.ISupportInitialize).BeginInit()
+        CType(pbPrio, ComponentModel.ISupportInitialize).BeginInit()
         CType(picboxMIState, ComponentModel.ISupportInitialize).BeginInit()
         TableLayoutPanel7.SuspendLayout()
         TableLayoutPanel2.SuspendLayout()
         TableLayoutPanel3.SuspendLayout()
+        pnlFindings.SuspendLayout()
         TableLayoutPanel6.SuspendLayout()
         TableLayoutPanel4.SuspendLayout()
         SuspendLayout()
@@ -226,7 +229,7 @@ Partial Class Form1
         picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         picboxPrio.Controls.Add(lblMIState, 1, 0)
         picboxPrio.Controls.Add(lblPrio, 0, 0)
-        picboxPrio.Controls.Add(PictureBox1, 0, 1)
+        picboxPrio.Controls.Add(pbPrio, 0, 1)
         picboxPrio.Controls.Add(picboxMIState, 1, 1)
         picboxPrio.Dock = DockStyle.Fill
         picboxPrio.Location = New Point(342, 4)
@@ -257,16 +260,16 @@ Partial Class Form1
         lblPrio.TabIndex = 17
         lblPrio.Text = "Priority:"
         ' 
-        ' PictureBox1
+        ' pbPrio
         ' 
-        PictureBox1.Dock = DockStyle.Fill
-        PictureBox1.Image = My.Resources.Resources.icon_P2
-        PictureBox1.Location = New Point(4, 46)
-        PictureBox1.Name = "PictureBox1"
-        PictureBox1.Size = New Size(127, 119)
-        PictureBox1.SizeMode = PictureBoxSizeMode.StretchImage
-        PictureBox1.TabIndex = 0
-        PictureBox1.TabStop = False
+        pbPrio.Dock = DockStyle.Fill
+        pbPrio.Image = My.Resources.Resources.icon_P2
+        pbPrio.Location = New Point(4, 46)
+        pbPrio.Name = "pbPrio"
+        pbPrio.Size = New Size(127, 119)
+        pbPrio.SizeMode = PictureBoxSizeMode.StretchImage
+        pbPrio.TabIndex = 0
+        pbPrio.TabStop = False
         ' 
         ' picboxMIState
         ' 
@@ -361,6 +364,7 @@ Partial Class Form1
         TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 80F))
         TableLayoutPanel3.Controls.Add(lblBusinessImpact, 0, 0)
         TableLayoutPanel3.Controls.Add(lblFindings, 0, 1)
+        TableLayoutPanel3.Controls.Add(pnlFindings, 1, 1)
         TableLayoutPanel3.Dock = DockStyle.Fill
         TableLayoutPanel3.Location = New Point(4, 4)
         TableLayoutPanel3.Name = "TableLayoutPanel3"
@@ -389,6 +393,30 @@ Partial Class Form1
         lblFindings.Size = New Size(97, 15)
         lblFindings.TabIndex = 18
         lblFindings.Text = "Findings / Notes:"
+        ' 
+        ' pnlFindings
+        ' 
+        pnlFindings.AutoScroll = True
+        pnlFindings.Controls.Add(tlpFindings)
+        pnlFindings.Dock = DockStyle.Fill
+        pnlFindings.Location = New Point(126, 103)
+        pnlFindings.Name = "pnlFindings"
+        pnlFindings.Size = New Size(478, 390)
+        pnlFindings.TabIndex = 19
+        ' 
+        ' tlpFindings
+        ' 
+        tlpFindings.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpFindings.ColumnCount = 2
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 160F))
+        tlpFindings.Dock = DockStyle.Top
+        tlpFindings.Location = New Point(0, 0)
+        tlpFindings.Name = "tlpFindings"
+        tlpFindings.RowCount = 1
+        tlpFindings.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        tlpFindings.Size = New Size(478, 31)
+        tlpFindings.TabIndex = 0
         ' 
         ' TableLayoutPanel6
         ' 
@@ -612,13 +640,14 @@ Partial Class Form1
         TableLayoutPanel1.ResumeLayout(False)
         picboxPrio.ResumeLayout(False)
         picboxPrio.PerformLayout()
-        CType(PictureBox1, ComponentModel.ISupportInitialize).EndInit()
+        CType(pbPrio, ComponentModel.ISupportInitialize).EndInit()
         CType(picboxMIState, ComponentModel.ISupportInitialize).EndInit()
         TableLayoutPanel7.ResumeLayout(False)
         TableLayoutPanel7.PerformLayout()
         TableLayoutPanel2.ResumeLayout(False)
         TableLayoutPanel3.ResumeLayout(False)
         TableLayoutPanel3.PerformLayout()
+        pnlFindings.ResumeLayout(False)
         TableLayoutPanel6.ResumeLayout(False)
         TableLayoutPanel4.ResumeLayout(False)
         TableLayoutPanel4.PerformLayout()
@@ -644,7 +673,7 @@ Partial Class Form1
     Friend WithEvents picboxPrio As TableLayoutPanel
     Friend WithEvents lblMIState As Label
     Friend WithEvents lblPrio As Label
-    Friend WithEvents PictureBox1 As PictureBox
+    Friend WithEvents pbPrio As PictureBox
     Friend WithEvents picboxMIState As PictureBox
     Friend WithEvents TableLayoutPanel7 As TableLayoutPanel
     Friend WithEvents TextBox3 As TextBox
@@ -667,5 +696,7 @@ Partial Class Form1
     Friend WithEvents TableLayoutPanel9 As TableLayoutPanel
     Friend WithEvents Button1 As Button
     Friend WithEvents Button4 As Button
+    Friend WithEvents pnlFindings As Panel
+    Friend WithEvents tlpFindings As TableLayoutPanel
 
 End Class
