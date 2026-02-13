@@ -1,3 +1,6 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="../../ThemeColors.vb" />
+  </Folder>
   <Project Path="LiveView2.1.vbproj" />
 </Solution>

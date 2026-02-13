@@ -4,6 +4,428 @@ Imports System.Diagnostics
 Imports System.Windows.Forms
 Imports System.ComponentModel
 Imports System.Globalization
+Imports System.IO
+Imports System.Runtime.InteropServices
+Imports Excel = Microsoft.Office.Interop.Excel
+
+
+
+
+
+Module ExportImport
+
+    ' ======== CONFIG: set your shared path here ========
+    Public Const SHARE_ROOT As String = "C:\Users\rroda03\OneDrive - Safeway, Inc\Desktop" ' <-- change this
+    ' Example: "\\filesrv01\Ops\MI_Console\Exports"
+
+    ' ========= PUBLIC API =========
+
+    ' Save everything to one XLSX (3 sheets) and return the full path
+    Public Function ExportFormToExcel(f As Form1) As String
+        Directory.CreateDirectory(SHARE_ROOT)
+
+        ' Build file name (you can include your INC if you have it)
+        Dim stamp As String = DateTime.Now.ToString("yyyyMMdd_HHmmss")
+        Dim filePath As String = Path.Combine(SHARE_ROOT, $"MI_Console_{stamp}.xlsx")
+
+        Dim xlApp As Excel.Application = Nothing
+        Dim wb As Excel.Workbook = Nothing
+        Dim wsSummary As Excel.Worksheet = Nothing
+        Dim wsFindings As Excel.Worksheet = Nothing
+        Dim wsActions As Excel.Worksheet = Nothing
+        Dim wsTeams As Excel.Worksheet = Nothing
+
+        Try
+            ' Collect data from the form
+            Dim summary As List(Of (String, String)) = CollectSummary(f)
+            Dim findings As List(Of String()) = CollectFindings(f)
+            Dim actions As List(Of String()) = CollectActionItemsB(f)
+            Dim teams As List(Of String()) = CollectTeamEngaged(f)
+
+            ' Create workbook
+            xlApp = New Excel.Application()
+            wb = xlApp.Workbooks.Add()
+
+            ' Keep only 1 default sheet then add ours
+            For i = wb.Worksheets.Count To 2 Step -1
+                CType(wb.Worksheets(i), Excel.Worksheet).Delete()
+            Next
+
+            wsSummary = CType(wb.Worksheets(1), Excel.Worksheet)
+            wsSummary.Name = "Summary"
+            wsFindings = CType(wb.Worksheets.Add(After:=wsSummary), Excel.Worksheet)
+            wsFindings.Name = "Findings"
+            wsActions = CType(wb.Worksheets.Add(After:=wsFindings), Excel.Worksheet)
+            wsActions.Name = "ActionItemsB"
+            wsTeams = CType(wb.Worksheets.Add(After:=wsActions), Excel.Worksheet)
+            wsTeams.Name = "TeamEngaged"
+
+            ' Write Summary (Key/Value)
+            wsSummary.Cells(1, 1).Value = "Key"
+            wsSummary.Cells(1, 2).Value = "Value"
+            For r = 0 To summary.Count - 1
+                wsSummary.Cells(r + 2, 1).Value = summary(r).Item1
+                wsSummary.Cells(r + 2, 2).Value = summary(r).Item2
+            Next
+            CType(wsSummary.Columns("A:B"), Excel.Range).AutoFit()
+
+            ' Write Findings
+            WriteWithHeader(wsFindings,
+                            {"Finding/Notes", "Time Stamp (MST)"},
+                            findings)
+
+            ' Write Action Items (B)
+            WriteWithHeader(wsActions,
+                            {"Team", "Action Plan", "Time Started", "ETA", "Status/Reason"},
+                            actions)
+
+            ' Write Team Engaged
+            WriteWithHeader(wsTeams,
+                            {"Team", "Time Engaged"},
+                            teams)
+
+            ' Save
+            wb.SaveAs(filePath)
+            wb.Close(SaveChanges:=False)
+            xlApp.Quit()
+
+            Return filePath
+
+        Catch ex As Exception
+            ' Optional: CSV fallback if Excel is not installed or COM fails
+            Dim csvFolder = Path.Combine(SHARE_ROOT, "CSV_Fallback_" & DateTime.Now.ToString("yyyyMMdd"))
+            Directory.CreateDirectory(csvFolder)
+            File.WriteAllLines(Path.Combine(csvFolder, "Summary.csv"), ToCsvLines(CollectSummary(f)))
+            File.WriteAllLines(Path.Combine(csvFolder, "Findings.csv"), ToCsvLines(CollectFindings(f)))
+            File.WriteAllLines(Path.Combine(csvFolder, "ActionItemsB.csv"), ToCsvLines(CollectActionItemsB(f)))
+            File.WriteAllLines(Path.Combine(csvFolder, "TeamEngaged.csv"), ToCsvLines(CollectTeamEngaged(f)))
+            Throw New ApplicationException("Excel export failed; CSV fallback saved to: " & csvFolder, ex)
+        Finally
+            ' Release COM objects to avoid orphaned EXCEL.EXE
+            ReleaseCom(wsSummary) : ReleaseCom(wsFindings) : ReleaseCom(wsActions) : ReleaseCom(wsTeams)
+            ReleaseCom(wb) : ReleaseCom(xlApp)
+        End Try
+    End Function
+
+    ' Load data from a workbook previously exported by ExportFormToExcel
+    Public Sub LoadFormFromExcel(f As Form1, filePath As String)
+        Dim xlApp As Excel.Application = Nothing
+        Dim wb As Excel.Workbook = Nothing
+
+        If Not File.Exists(filePath) Then
+            Throw New FileNotFoundException("File not found.", filePath)
+        End If
+
+        Try
+            xlApp = New Excel.Application()
+            wb = xlApp.Workbooks.Open(filePath, [ReadOnly]:=True)
+
+            ' 1) Summary
+            Dim wsSummary = CType(wb.Worksheets("Summary"), Excel.Worksheet)
+            Dim kv = ReadSheet(wsSummary)
+            ApplySummaryToForm(f, kv)
+
+            ' 2) Findings
+            Dim wsFindings = CType(wb.Worksheets("Findings"), Excel.Worksheet)
+            Dim findings = ReadSheet(wsFindings, hasHeader:=True) ' returns List(Of String())
+            ApplyFindingsToForm(f, findings)
+
+            ' 3) Action Items B
+            Dim wsActions = CType(wb.Worksheets("ActionItemsB"), Excel.Worksheet)
+            Dim actions = ReadSheet(wsActions, hasHeader:=True)
+            ApplyActionItemsBToForm(f, actions)
+
+            ' 4) Team Engaged
+            Dim wsTeams = CType(wb.Worksheets("TeamEngaged"), Excel.Worksheet)
+            Dim teams = ReadSheet(wsTeams, hasHeader:=True)
+            ApplyTeamEngagedToForm(f, teams)
+
+        Finally
+            If wb IsNot Nothing Then wb.Close(SaveChanges:=False)
+            If xlApp IsNot Nothing Then xlApp.Quit()
+            ReleaseCom(wb) : ReleaseCom(xlApp)
+        End Try
+    End Sub
+
+    ' ========= INTERNAL HELPERS =========
+
+    Private Sub WriteWithHeader(ws As Excel.Worksheet, headers() As String, rows As List(Of String()))
+        ' Header
+        For c = 0 To headers.Length - 1
+            ws.Cells(1, c + 1).Value = headers(c)
+        Next
+
+        ' Data
+        For r = 0 To rows.Count - 1
+            Dim row = rows(r)
+            For c = 0 To row.Length - 1
+                ws.Cells(r + 2, c + 1).Value = row(c)
+            Next
+        Next
+
+        ' Format
+        Dim used As Excel.Range = ws.UsedRange
+        used.Columns.AutoFit()
+        ReleaseCom(used)
+    End Sub
+
+    Private Function ReadSheet(ws As Excel.Worksheet, Optional hasHeader As Boolean = False) As List(Of String())
+        Dim list As New List(Of String())()
+        Dim used As Excel.Range = ws.UsedRange
+        Dim rows As Integer = used.Rows.Count
+        Dim cols As Integer = used.Columns.Count
+
+        Dim startRow As Integer = If(hasHeader, 2, 1)
+        For r = startRow To rows
+            Dim row(cols - 1) As String
+            Dim hasAny As Boolean = False
+            For c = 1 To cols
+                Dim v = TryCast(CType(used.Cells(r, c), Excel.Range).Value2, Object)
+                Dim s As String = If(v Is Nothing, "", v.ToString())
+                row(c - 1) = s
+                If s.Length > 0 Then hasAny = True
+            Next
+            If hasAny Then list.Add(row)
+        Next
+
+        ReleaseCom(used)
+        Return list
+    End Function
+
+    Private Function CollectSummary(f As Form1) As List(Of (String, String))
+        Dim s As New List(Of (String, String))()
+        ' Add whatever high-level fields you want to persist
+        s.Add(("ExportedAt", DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")))
+        s.Add(("StartTime", f.tbStartTime.Text))
+        s.Add(("IssueDuration", f.lblIssueDurationTimer.Text))
+        s.Add(("CC_Engagement", f.lblCCEngagementDurationTimer.Text))
+        s.Add(("MI_ButtonText", f.btnPromoted.Text))  ' e.g., "Promoted"/"Demoted"
+        s.Add(("Priority_ButtonText", f.btnPrio.Text)) ' e.g., "Raise to P1"/"Lower to P2"
+        Return s
+    End Function
+
+    Private Function CollectFindings(f As Form1) As List(Of String())
+        Dim result As New List(Of String())()
+        ' Rows start at 1 (0 is header)
+        For r = 1 To f.tlpFindings.RowCount - 1
+            Dim c0 = f.tlpFindings.GetControlFromPosition(0, r)
+            Dim c1 = f.tlpFindings.GetControlFromPosition(1, r)
+
+            Dim finding As String = ""
+            Dim ts As String = ""
+
+            If TypeOf c0 Is Label Then
+                finding = DirectCast(c0, Label).Text
+            ElseIf TypeOf c0 Is TextBox Then
+                finding = DirectCast(c0, TextBox).Text
+            End If
+
+            If TypeOf c1 Is Label Then
+                ts = DirectCast(c1, Label).Text
+            ElseIf TypeOf c1 Is TextBox Then
+                ts = DirectCast(c1, TextBox).Text
+            End If
+
+            If Not String.IsNullOrWhiteSpace(finding) Then
+                result.Add(New String() {finding, ts})
+            End If
+        Next
+        Return result
+    End Function
+
+    Private Function CollectActionItemsB(f As Form1) As List(Of String())
+        Dim result As New List(Of String())()
+        For r = 1 To f.tlpActionItemsB.RowCount - 1
+            Dim vals(4) As String
+            For c = 0 To 4
+                Dim ctrl = f.tlpActionItemsB.GetControlFromPosition(c, r)
+                If TypeOf ctrl Is TextBox Then
+                    vals(c) = DirectCast(ctrl, TextBox).Text
+                ElseIf TypeOf ctrl Is Label Then
+                    vals(c) = DirectCast(ctrl, Label).Text
+                Else
+                    vals(c) = ""
+                End If
+            Next
+            If vals.Any(Function(x) Not String.IsNullOrWhiteSpace(x)) Then
+                result.Add(vals)
+            End If
+        Next
+        Return result
+    End Function
+
+    Private Function CollectTeamEngaged(f As Form1) As List(Of String())
+        Dim result As New List(Of String())()
+        For r = 1 To f.tlpTeamEngaged.RowCount - 1
+            Dim team As String = ""
+            Dim timeEngaged As String = ""
+
+            Dim c0 = f.tlpTeamEngaged.GetControlFromPosition(0, r)
+            Dim c1 = f.tlpTeamEngaged.GetControlFromPosition(1, r)
+
+            If TypeOf c0 Is TextBox Then team = DirectCast(c0, TextBox).Text
+            If TypeOf c0 Is Label Then team = DirectCast(c0, Label).Text
+            If TypeOf c1 Is TextBox Then timeEngaged = DirectCast(c1, TextBox).Text
+            If TypeOf c1 Is Label Then timeEngaged = DirectCast(c1, Label).Text
+
+            If Not String.IsNullOrWhiteSpace(team) OrElse Not String.IsNullOrWhiteSpace(timeEngaged) Then
+                result.Add(New String() {team, timeEngaged})
+            End If
+        Next
+        Return result
+    End Function
+
+    ' ---- Apply (import) helpers ----
+
+    Private Sub ApplySummaryToForm(f As Form1, kv As List(Of String()))
+        ' Find useful keys
+        Dim map = kv.Where(Function(a) a.Length >= 2).ToDictionary(Function(a) a(0), Function(a) a(1))
+        If map.ContainsKey("StartTime") Then f.tbStartTime.Text = map("StartTime")
+        ' Re-validate timers after setting start time
+        f.ValidateAndStartIssueTimer()
+    End Sub
+
+    Private Sub ApplyFindingsToForm(f As Form1, data As List(Of String()))
+        ' Clear and re-init
+        f.tlpFindings.Controls.Clear()
+        f.tlpFindings.RowStyles.Clear()
+        f.tlpFindings.RowCount = 0
+        f.InitFindingsTable() ' adds header
+
+        ' Add rows as read-only labels
+        For Each row In data
+            Dim finding As String = If(row.Length > 0, row(0), "")
+            Dim ts As String = If(row.Length > 1, row(1), "")
+
+            Dim r As Integer = f.tlpFindings.RowCount
+            f.tlpFindings.RowCount += 1
+            f.tlpFindings.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+            Dim lblFinding As New Label() With {
+                .Text = finding,
+                .AutoSize = True,
+                .Dock = DockStyle.Fill,
+                .Margin = New Padding(2, 2, 4, 2)
+            }
+            Dim lblTs As New Label() With {
+                .Text = ts,
+                .AutoSize = True,
+                .TextAlign = ContentAlignment.MiddleRight,
+                .Margin = New Padding(0, 4, 2, 2)
+            }
+
+            f.tlpFindings.Controls.Add(lblFinding, 0, r)
+            f.tlpFindings.Controls.Add(lblTs, 1, r)
+        Next
+
+        ' Add a new live input row at the end
+        f.AddInputRow()
+    End Sub
+
+    Private Sub ApplyActionItemsBToForm(f As Form1, data As List(Of String()))
+        ' Clear and re-init
+        f.tlpActionItemsB.Controls.Clear()
+        f.tlpActionItemsB.RowStyles.Clear()
+        f.tlpActionItemsB.RowCount = 0
+        f.InitActionItemsTable_B() ' header
+
+        ' Add read-only rows
+        For Each row In data
+            Dim r As Integer = f.tlpActionItemsB.RowCount
+            f.tlpActionItemsB.RowCount += 1
+            f.tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+            Dim cells(4) As TextBox
+            For c = 0 To 4
+                Dim tb As New TextBox() With {
+                    .AutoSize = False,
+                    .Multiline = False,
+                    .Height = 26,
+                    .Dock = DockStyle.Fill,
+                    .BorderStyle = BorderStyle.None,
+                    .Margin = New Padding(2),
+                    .ReadOnly = True,
+                    .Text = If(c < row.Length, row(c), "")
+                }
+                cells(c) = tb
+                f.tlpActionItemsB.Controls.Add(tb, c, r)
+            Next
+        Next
+
+        ' Add one new editable row
+        f.AddInputRow_ActionItems_B()
+    End Sub
+
+    Private Sub ApplyTeamEngagedToForm(f As Form1, data As List(Of String()))
+        ' Clear and re-init
+        f.tlpTeamEngaged.Controls.Clear()
+        f.tlpTeamEngaged.RowStyles.Clear()
+        f.tlpTeamEngaged.RowCount = 0
+        f.InitTeamEngagedTable_TE2() ' header
+
+        ' Add read-only rows
+        For Each row In data
+            Dim r As Integer = f.tlpTeamEngaged.RowCount
+            f.tlpTeamEngaged.RowCount += 1
+            f.tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+            Dim tbTeam As New TextBox() With {
+                .AutoSize = False, .Multiline = False, .Height = 26,
+                .Dock = DockStyle.Fill, .BorderStyle = BorderStyle.None, .Margin = New Padding(2),
+                .ReadOnly = True, .Text = If(row.Length > 0, row(0), "")
+            }
+            Dim tbTime As New TextBox() With {
+                .AutoSize = False, .Multiline = False, .Height = 26,
+                .Dock = DockStyle.Fill, .BorderStyle = BorderStyle.None, .Margin = New Padding(2),
+                .ReadOnly = True, .Text = If(row.Length > 1, row(1), "")
+            }
+
+            f.tlpTeamEngaged.Controls.Add(tbTeam, 0, r)
+            f.tlpTeamEngaged.Controls.Add(tbTime, 1, r)
+        Next
+
+        ' Add one new editable row
+        f.AddInputRow_TeamEngaged_TE2()
+    End Sub
+
+    Private Sub ReleaseCom(obj As Object)
+        Try
+            If obj IsNot Nothing Then Marshal.FinalReleaseComObject(obj)
+        Catch
+        Finally
+            obj = Nothing
+        End Try
+    End Sub
+
+    ' ---- CSV fallback helpers (used only in catch) ----
+    Private Function ToCsvLines(kv As List(Of (String, String))) As IEnumerable(Of String)
+        Dim lines As New List(Of String) From {"Key,Value"}
+        lines.AddRange(kv.Select(Function(t) Csv(t.Item1, t.Item2)))
+        Return lines
+    End Function
+
+    Private Function ToCsvLines(rows As List(Of String())) As IEnumerable(Of String)
+        Return rows.Select(Function(r) String.Join(",", r.Select(AddressOf CsvCell)))
+    End Function
+
+    Private Function Csv(ParamArray cells() As String) As String
+        Return String.Join(",", cells.Select(AddressOf CsvCell))
+    End Function
+
+    Private Function CsvCell(s As String) As String
+        If s Is Nothing Then s = ""
+        s = s.Replace("""", """""")
+        If s.Contains(",") OrElse s.Contains("""") OrElse s.Contains(vbCr) OrElse s.Contains(vbLf) Then
+            Return $"""{s}"""
+        End If
+        Return s
+    End Function
+
+End Module
+
+
+
+
 
 
 
@@ -117,7 +539,7 @@ Public Class Form1
     End Sub
 
 
-    Private Sub InitFindingsTable()
+    Public Sub InitFindingsTable()
         tlpFindings.SuspendLayout()
 
         ' Tight overall layout
@@ -165,7 +587,7 @@ Public Class Form1
         tlpFindings.Controls.Add(hdrTime, 1, r)
     End Sub
 
-    Private Sub AddInputRow()
+    Public Sub AddInputRow()
         tlpFindings.SuspendLayout()
 
         Dim r As Integer = tlpFindings.RowCount
@@ -235,7 +657,7 @@ Public Class Form1
     ' -------------------------------------------------
     ' Initialize the inner TableLayoutPanel and headers
     ' -------------------------------------------------
-    Private Sub InitActionItemsTable_B()
+    Public Sub InitActionItemsTable_B()
         tlpActionItemsB.SuspendLayout()
 
         tlpActionItemsB.GrowStyle = TableLayoutPanelGrowStyle.AddRows
@@ -279,7 +701,7 @@ Public Class Form1
     ' -------------------------------------------------
     ' Add a new (live) input row of TextBoxes
     ' -------------------------------------------------
-    Private Sub AddInputRow_ActionItems_B()
+    Public Sub AddInputRow_ActionItems_B()
         tlpActionItemsB.SuspendLayout()
 
         Dim r As Integer = tlpActionItemsB.RowCount
@@ -455,7 +877,7 @@ Public Class Form1
     ' -------------------------------------------------
     ' Initialize the inner TableLayoutPanel and headers
     ' -------------------------------------------------
-    Private Sub InitTeamEngagedTable_TE2()
+    Public Sub InitTeamEngagedTable_TE2()
         ' Ensure the outer panel scrolls
         pnlTeamEngaged.AutoScroll = True
         pnlTeamEngaged.Dock = DockStyle.Fill
@@ -506,7 +928,7 @@ Public Class Form1
     ' -------------------------------------------------
     ' Add a new (live) input row of TextBoxes
     ' -------------------------------------------------
-    Private Sub AddInputRow_TeamEngaged_TE2()
+    Public Sub AddInputRow_TeamEngaged_TE2()
         tlpTeamEngaged.SuspendLayout()
 
         Dim r As Integer = tlpTeamEngaged.RowCount
@@ -738,6 +1160,11 @@ Public Class Form1
 
 
 
+
+
+
+
+
     ' When the user finishes editing tbStartTime (focus leaves), re-validate
     Private Sub tbStartTime_Leave(sender As Object, e As EventArgs) Handles tbStartTime.Leave
         ValidateAndStartIssueTimer()
@@ -749,7 +1176,7 @@ Public Class Form1
     'End Sub
 
     ' Central validation method: parses tbStartTime, starts/stops the timer accordingly
-    Private Sub ValidateAndStartIssueTimer()
+    Public Sub ValidateAndStartIssueTimer()
         Dim parsed As DateTime
 
         ' Try exact format first (matches your picker dialog format)
@@ -803,6 +1230,42 @@ Public Class Form1
     Private Sub ShowNoValidStartTime()
         tmrIssueDuration.Stop()
         lblIssueDurationTimer.Text = "No Valid Start Time"
+    End Sub
+
+
+
+
+
+
+
+    ' EXPORT: Save to shared drive and open in Excel
+    Private Sub btnExport_Click(sender As Object, e As EventArgs) Handles btnExport.Click
+        Try
+            Dim path = ExportFormToExcel(Me)
+            MessageBox.Show($"Exported to:{Environment.NewLine}{path}", "Export Successful",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information)
+            ' Open in Excel
+            Process.Start(New ProcessStartInfo(path) With {.UseShellExecute = True})
+        Catch ex As Exception
+            MessageBox.Show("Export failed: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    ' OPEN/LOAD: Pick a workbook and load back into the form
+    Private Sub btnOpen_Click(sender As Object, e As EventArgs) Handles btnOpen.Click
+        Using ofd As New OpenFileDialog()
+            ofd.Filter = "Excel Workbook (*.xlsx)|*.xlsx"
+            ofd.InitialDirectory = SHARE_ROOT
+            If ofd.ShowDialog(Me) = DialogResult.OK Then
+                Try
+                    LoadFormFromExcel(Me, ofd.FileName)
+                    MessageBox.Show("Data loaded from: " & ofd.FileName, "Import Successful",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Catch ex As Exception
+                    MessageBox.Show("Load failed: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                End Try
+            End If
+        End Using
     End Sub
 
 

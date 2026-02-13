@@ -52,6 +52,7 @@ Partial Class Form1
         lblFindings = New Label()
         pnlFindings = New Panel()
         tlpFindings = New TableLayoutPanel()
+        RichTextBox1 = New RichTextBox()
         TableLayoutPanel6 = New TableLayoutPanel()
         btnFindings = New Button()
         btnPromoted = New Button()
@@ -72,6 +73,8 @@ Partial Class Form1
         lblCommander = New Label()
         Timer1 = New Timer(components)
         tmrIssueDuration = New Timer(components)
+        btnOpen = New Button()
+        btnExport = New Button()
         tlpMain.SuspendLayout()
         tlpInner.SuspendLayout()
         TableLayoutPanel5.SuspendLayout()
@@ -230,6 +233,8 @@ Partial Class Form1
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.Controls.Add(btnExport, 1, 0)
+        TableLayoutPanel9.Controls.Add(btnOpen, 0, 0)
         TableLayoutPanel9.Controls.Add(btnAddActionItem, 3, 0)
         TableLayoutPanel9.Controls.Add(btnTeamEngaged, 2, 0)
         TableLayoutPanel9.Dock = DockStyle.Fill
@@ -420,6 +425,7 @@ Partial Class Form1
         TableLayoutPanel3.Controls.Add(lblBusinessImpact, 0, 0)
         TableLayoutPanel3.Controls.Add(lblFindings, 0, 1)
         TableLayoutPanel3.Controls.Add(pnlFindings, 1, 1)
+        TableLayoutPanel3.Controls.Add(RichTextBox1, 1, 0)
         TableLayoutPanel3.Dock = DockStyle.Fill
         TableLayoutPanel3.Location = New Point(4, 4)
         TableLayoutPanel3.Name = "TableLayoutPanel3"
@@ -472,6 +478,14 @@ Partial Class Form1
         tlpFindings.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
         tlpFindings.Size = New Size(478, 31)
         tlpFindings.TabIndex = 0
+        ' 
+        ' RichTextBox1
+        ' 
+        RichTextBox1.Location = New Point(126, 4)
+        RichTextBox1.Name = "RichTextBox1"
+        RichTextBox1.Size = New Size(478, 92)
+        RichTextBox1.TabIndex = 20
+        RichTextBox1.Text = ""
         ' 
         ' TableLayoutPanel6
         ' 
@@ -682,6 +696,26 @@ Partial Class Form1
         ' 
         tmrIssueDuration.Interval = 500
         ' 
+        ' btnOpen
+        ' 
+        btnOpen.Anchor = AnchorStyles.None
+        btnOpen.Location = New Point(21, 5)
+        btnOpen.Name = "btnOpen"
+        btnOpen.Size = New Size(109, 23)
+        btnOpen.TabIndex = 4
+        btnOpen.Text = "Open/Load"
+        btnOpen.UseVisualStyleBackColor = True
+        ' 
+        ' btnExport
+        ' 
+        btnExport.Anchor = AnchorStyles.None
+        btnExport.Location = New Point(173, 5)
+        btnExport.Name = "btnExport"
+        btnExport.Size = New Size(109, 23)
+        btnExport.TabIndex = 5
+        btnExport.Text = "Export"
+        btnExport.UseVisualStyleBackColor = True
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -765,5 +799,8 @@ Partial Class Form1
     Friend WithEvents pnlTeamEngaged As Panel
     Friend WithEvents tlpTeamEngaged As TableLayoutPanel
     Friend WithEvents tmrIssueDuration As Timer
+    Friend WithEvents RichTextBox1 As RichTextBox
+    Friend WithEvents btnExport As Button
+    Friend WithEvents btnOpen As Button
 
 End Class
