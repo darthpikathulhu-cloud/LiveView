@@ -33,6 +33,8 @@ Partial Class Form1
         pnlTeamEngaged = New Panel()
         tlpTeamEngaged = New TableLayoutPanel()
         TableLayoutPanel9 = New TableLayoutPanel()
+        btnExport = New Button()
+        btnOpen = New Button()
         btnAddActionItem = New Button()
         btnTeamEngaged = New Button()
         TableLayoutPanel1 = New TableLayoutPanel()
@@ -44,15 +46,15 @@ Partial Class Form1
         TableLayoutPanel7 = New TableLayoutPanel()
         tbStartTime = New TextBox()
         lblStartTime = New Label()
-        TextBox2 = New TextBox()
-        TextBox1 = New TextBox()
+        tbDesc = New TextBox()
+        tbINC = New TextBox()
         TableLayoutPanel2 = New TableLayoutPanel()
         TableLayoutPanel3 = New TableLayoutPanel()
         lblBusinessImpact = New Label()
         lblFindings = New Label()
         pnlFindings = New Panel()
         tlpFindings = New TableLayoutPanel()
-        RichTextBox1 = New RichTextBox()
+        rtbBusinessImpact = New RichTextBox()
         TableLayoutPanel6 = New TableLayoutPanel()
         btnFindings = New Button()
         btnPromoted = New Button()
@@ -62,7 +64,7 @@ Partial Class Form1
         lblCCEngagementDurationTimer = New Label()
         lblIssueDurationTimer = New Label()
         lblIssueDuration = New Label()
-        TextBox15 = New TextBox()
+        tbTechLead = New TextBox()
         tbLogisticsLead = New TextBox()
         tbCommsLead = New TextBox()
         tbCommander = New TextBox()
@@ -73,8 +75,6 @@ Partial Class Form1
         lblCommander = New Label()
         Timer1 = New Timer(components)
         tmrIssueDuration = New Timer(components)
-        btnOpen = New Button()
-        btnExport = New Button()
         tlpMain.SuspendLayout()
         tlpInner.SuspendLayout()
         TableLayoutPanel5.SuspendLayout()
@@ -245,6 +245,26 @@ Partial Class Form1
         TableLayoutPanel9.Size = New Size(608, 34)
         TableLayoutPanel9.TabIndex = 1
         ' 
+        ' btnExport
+        ' 
+        btnExport.Anchor = AnchorStyles.None
+        btnExport.Location = New Point(173, 5)
+        btnExport.Name = "btnExport"
+        btnExport.Size = New Size(109, 23)
+        btnExport.TabIndex = 5
+        btnExport.Text = "Export"
+        btnExport.UseVisualStyleBackColor = True
+        ' 
+        ' btnOpen
+        ' 
+        btnOpen.Anchor = AnchorStyles.None
+        btnOpen.Location = New Point(21, 5)
+        btnOpen.Name = "btnOpen"
+        btnOpen.Size = New Size(109, 23)
+        btnOpen.TabIndex = 4
+        btnOpen.Text = "Open/Load"
+        btnOpen.UseVisualStyleBackColor = True
+        ' 
         ' btnAddActionItem
         ' 
         btnAddActionItem.Anchor = AnchorStyles.None
@@ -349,8 +369,8 @@ Partial Class Form1
         TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel7.Controls.Add(tbStartTime, 0, 3)
         TableLayoutPanel7.Controls.Add(lblStartTime, 0, 2)
-        TableLayoutPanel7.Controls.Add(TextBox2, 0, 1)
-        TableLayoutPanel7.Controls.Add(TextBox1, 0, 0)
+        TableLayoutPanel7.Controls.Add(tbDesc, 0, 1)
+        TableLayoutPanel7.Controls.Add(tbINC, 0, 0)
         TableLayoutPanel7.Dock = DockStyle.Fill
         TableLayoutPanel7.Location = New Point(4, 4)
         TableLayoutPanel7.Name = "TableLayoutPanel7"
@@ -381,24 +401,24 @@ Partial Class Form1
         lblStartTime.TabIndex = 18
         lblStartTime.Text = "Start Time:"
         ' 
-        ' TextBox2
+        ' tbDesc
         ' 
-        TextBox2.Dock = DockStyle.Fill
-        TextBox2.Location = New Point(4, 37)
-        TextBox2.Multiline = True
-        TextBox2.Name = "TextBox2"
-        TextBox2.Size = New Size(323, 59)
-        TextBox2.TabIndex = 4
-        TextBox2.Text = "<Desc>"
+        tbDesc.Dock = DockStyle.Fill
+        tbDesc.Location = New Point(4, 37)
+        tbDesc.Multiline = True
+        tbDesc.Name = "tbDesc"
+        tbDesc.Size = New Size(323, 59)
+        tbDesc.TabIndex = 4
+        tbDesc.Text = "<Desc>"
         ' 
-        ' TextBox1
+        ' tbINC
         ' 
-        TextBox1.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        TextBox1.Location = New Point(4, 5)
-        TextBox1.Name = "TextBox1"
-        TextBox1.Size = New Size(323, 23)
-        TextBox1.TabIndex = 3
-        TextBox1.Text = "<INC #>"
+        tbINC.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        tbINC.Location = New Point(4, 5)
+        tbINC.Name = "tbINC"
+        tbINC.Size = New Size(323, 23)
+        tbINC.TabIndex = 3
+        tbINC.Text = "<INC #>"
         ' 
         ' TableLayoutPanel2
         ' 
@@ -425,7 +445,7 @@ Partial Class Form1
         TableLayoutPanel3.Controls.Add(lblBusinessImpact, 0, 0)
         TableLayoutPanel3.Controls.Add(lblFindings, 0, 1)
         TableLayoutPanel3.Controls.Add(pnlFindings, 1, 1)
-        TableLayoutPanel3.Controls.Add(RichTextBox1, 1, 0)
+        TableLayoutPanel3.Controls.Add(rtbBusinessImpact, 1, 0)
         TableLayoutPanel3.Dock = DockStyle.Fill
         TableLayoutPanel3.Location = New Point(4, 4)
         TableLayoutPanel3.Name = "TableLayoutPanel3"
@@ -479,13 +499,13 @@ Partial Class Form1
         tlpFindings.Size = New Size(478, 31)
         tlpFindings.TabIndex = 0
         ' 
-        ' RichTextBox1
+        ' rtbBusinessImpact
         ' 
-        RichTextBox1.Location = New Point(126, 4)
-        RichTextBox1.Name = "RichTextBox1"
-        RichTextBox1.Size = New Size(478, 92)
-        RichTextBox1.TabIndex = 20
-        RichTextBox1.Text = ""
+        rtbBusinessImpact.Location = New Point(126, 4)
+        rtbBusinessImpact.Name = "rtbBusinessImpact"
+        rtbBusinessImpact.Size = New Size(478, 92)
+        rtbBusinessImpact.TabIndex = 20
+        rtbBusinessImpact.Text = ""
         ' 
         ' TableLayoutPanel6
         ' 
@@ -556,7 +576,7 @@ Partial Class Form1
         TableLayoutPanel4.Controls.Add(lblCCEngagementDurationTimer, 2, 3)
         TableLayoutPanel4.Controls.Add(lblIssueDurationTimer, 2, 1)
         TableLayoutPanel4.Controls.Add(lblIssueDuration, 2, 0)
-        TableLayoutPanel4.Controls.Add(TextBox15, 1, 3)
+        TableLayoutPanel4.Controls.Add(tbTechLead, 1, 3)
         TableLayoutPanel4.Controls.Add(tbLogisticsLead, 1, 2)
         TableLayoutPanel4.Controls.Add(tbCommsLead, 1, 1)
         TableLayoutPanel4.Controls.Add(tbCommander, 1, 0)
@@ -607,13 +627,13 @@ Partial Class Form1
         lblIssueDuration.TabIndex = 16
         lblIssueDuration.Text = "Issue Duration:"
         ' 
-        ' TextBox15
+        ' tbTechLead
         ' 
-        TextBox15.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        TextBox15.Location = New Point(158, 143)
-        TextBox15.Name = "TextBox15"
-        TextBox15.Size = New Size(147, 23)
-        TextBox15.TabIndex = 11
+        tbTechLead.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        tbTechLead.Location = New Point(158, 143)
+        tbTechLead.Name = "tbTechLead"
+        tbTechLead.Size = New Size(147, 23)
+        tbTechLead.TabIndex = 11
         ' 
         ' tbLogisticsLead
         ' 
@@ -696,26 +716,6 @@ Partial Class Form1
         ' 
         tmrIssueDuration.Interval = 500
         ' 
-        ' btnOpen
-        ' 
-        btnOpen.Anchor = AnchorStyles.None
-        btnOpen.Location = New Point(21, 5)
-        btnOpen.Name = "btnOpen"
-        btnOpen.Size = New Size(109, 23)
-        btnOpen.TabIndex = 4
-        btnOpen.Text = "Open/Load"
-        btnOpen.UseVisualStyleBackColor = True
-        ' 
-        ' btnExport
-        ' 
-        btnExport.Anchor = AnchorStyles.None
-        btnExport.Location = New Point(173, 5)
-        btnExport.Name = "btnExport"
-        btnExport.Size = New Size(109, 23)
-        btnExport.TabIndex = 5
-        btnExport.Text = "Export"
-        btnExport.UseVisualStyleBackColor = True
-        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -755,7 +755,7 @@ Partial Class Form1
     Friend WithEvents Timer1 As Timer
     Friend WithEvents TableLayoutPanel1 As TableLayoutPanel
     Friend WithEvents TableLayoutPanel4 As TableLayoutPanel
-    Friend WithEvents TextBox15 As TextBox
+    Friend WithEvents tbTechLead As TextBox
     Friend WithEvents tbLogisticsLead As TextBox
     Friend WithEvents tbCommsLead As TextBox
     Friend WithEvents tbCommander As TextBox
@@ -775,8 +775,8 @@ Partial Class Form1
     Friend WithEvents TableLayoutPanel7 As TableLayoutPanel
     Friend WithEvents tbStartTime As TextBox
     Friend WithEvents lblStartTime As Label
-    Friend WithEvents TextBox2 As TextBox
-    Friend WithEvents TextBox1 As TextBox
+    Friend WithEvents tbDesc As TextBox
+    Friend WithEvents tbINC As TextBox
     Friend WithEvents TableLayoutPanel2 As TableLayoutPanel
     Friend WithEvents TableLayoutPanel3 As TableLayoutPanel
     Friend WithEvents TableLayoutPanel6 As TableLayoutPanel
@@ -799,7 +799,7 @@ Partial Class Form1
     Friend WithEvents pnlTeamEngaged As Panel
     Friend WithEvents tlpTeamEngaged As TableLayoutPanel
     Friend WithEvents tmrIssueDuration As Timer
-    Friend WithEvents RichTextBox1 As RichTextBox
+    Friend WithEvents rtbBusinessImpact As RichTextBox
     Friend WithEvents btnExport As Button
     Friend WithEvents btnOpen As Button
 

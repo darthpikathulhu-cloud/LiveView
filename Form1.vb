@@ -7,7 +7,7 @@ Imports System.Globalization
 Imports System.IO
 Imports System.Runtime.InteropServices
 Imports Excel = Microsoft.Office.Interop.Excel
-
+Imports System.Security.Cryptography.X509Certificates
 
 
 
@@ -21,12 +21,28 @@ Module ExportImport
     ' ========= PUBLIC API =========
 
     ' Save everything to one XLSX (3 sheets) and return the full path
+
+
+    Public Function KeyItems(KItems As Form1) As String
+
+        Dim incNum = KItems.tbINC.Text
+
+        Return incNum
+
+    End Function
+
+
     Public Function ExportFormToExcel(f As Form1) As String
         Directory.CreateDirectory(SHARE_ROOT)
 
+
+
         ' Build file name (you can include your INC if you have it)
+
         Dim stamp As String = DateTime.Now.ToString("yyyyMMdd_HHmmss")
-        Dim filePath As String = Path.Combine(SHARE_ROOT, $"MI_Console_{stamp}.xlsx")
+        Dim fName As String = ""
+        Dim filePath As String = Path.Combine(SHARE_ROOT, $"INC_{stamp}.xlsx")
+
 
         Dim xlApp As Excel.Application = Nothing
         Dim wb As Excel.Workbook = Nothing
@@ -195,12 +211,33 @@ Module ExportImport
     Private Function CollectSummary(f As Form1) As List(Of (String, String))
         Dim s As New List(Of (String, String))()
         ' Add whatever high-level fields you want to persist
-        s.Add(("ExportedAt", DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")))
-        s.Add(("StartTime", f.tbStartTime.Text))
-        s.Add(("IssueDuration", f.lblIssueDurationTimer.Text))
-        s.Add(("CC_Engagement", f.lblCCEngagementDurationTimer.Text))
-        s.Add(("MI_ButtonText", f.btnPromoted.Text))  ' e.g., "Promoted"/"Demoted"
-        s.Add(("Priority_ButtonText", f.btnPrio.Text)) ' e.g., "Raise to P1"/"Lower to P2"
+        s.Add(("Exported At", DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")))
+        s.Add(("Incident Number", f.tbINC.Text))
+        s.Add(("Incident Description", f.tbDesc.Text))
+        s.Add(("Business Impact", f.rtbBusinessImpact.Text))
+
+        If f.btnPrio.Text = "Raise to P1" Then
+            s.Add(("Priority", "P2"))
+        Else
+            s.Add(("Priority", "P1"))
+        End If
+
+        If f.btnPromoted.Text = "Promoted" Then
+            s.Add(("MI State", "Non-MI"))
+        Else
+            s.Add(("MI State", "MI"))
+        End If
+
+        s.Add(("Start Time", f.tbStartTime.Text))
+        s.Add(("Issue Duration", f.lblIssueDurationTimer.Text))
+        s.Add(("CC Engagement Time", f.lblCCEngagementDurationTimer.Text))
+        s.Add(("Incident Commander", f.tbCommander.Text))
+        s.Add(("Communications Lead", f.tbCommsLead.Text))
+        s.Add(("Logistics Lead", f.tbLogisticsLead.Text))
+        s.Add(("Technical Lead", f.tbTechLead.Text))
+
+
+
         Return s
     End Function
 
@@ -280,7 +317,28 @@ Module ExportImport
     Private Sub ApplySummaryToForm(f As Form1, kv As List(Of String()))
         ' Find useful keys
         Dim map = kv.Where(Function(a) a.Length >= 2).ToDictionary(Function(a) a(0), Function(a) a(1))
-        If map.ContainsKey("StartTime") Then f.tbStartTime.Text = map("StartTime")
+        Dim parsed As DateTime
+
+        If DateTime.TryParse(f.tbStartTime.Text, parsed) Then
+            f.tbStartTime.Text = parsed.ToString("yyyy/MM/dd hh:mm:ss tt")
+        Else
+            MessageBox.Show("Invalid date/time format.")
+        End If
+
+
+        If map.ContainsKey("Incident Number") Then f.tbINC.Text = map("Incident Number")
+        If map.ContainsKey("Incident Description") Then f.tbDesc.Text = map("Incident Description")
+        If map.ContainsKey("Start Time") Then f.tbStartTime.Text = map("Start Time")
+        If map.ContainsKey("Business Impact") Then f.rtbBusinessImpact.Text = map("Business Impact")
+        If map.ContainsKey("Priority") Then f.lblPrio.Text = map("Priority")
+        If map.ContainsKey("Mi State") Then f.lblMIState.Text = map("MI State")
+        If map.ContainsKey("Issue Duration") Then f.lblIssueDuration.Text = map("Issue Duration")
+        If map.ContainsKey("CC Engagement Time") Then f.lblCCEngagementDurationTimer.Text = map("CC Engagement Time")
+        If map.ContainsKey("Incident Commander") Then f.tbCommander.Text = map("Incident Commander")
+        If map.ContainsKey("Communications Lead") Then f.tbCommsLead.Text = map("Communications Lead")
+        If map.ContainsKey("Logistics Lead") Then f.tbLogisticsLead.Text = map("Logistics Lead")
+        If map.ContainsKey("Technical Lead") Then f.tbTechLead.Text = map("Technical Lead")
+
         ' Re-validate timers after setting start time
         f.ValidateAndStartIssueTimer()
     End Sub
@@ -430,7 +488,6 @@ End Module
 
 
 Public Class Form1
-
 
     ' === Globals ===
 
@@ -1268,16 +1325,9 @@ Public Class Form1
         End Using
     End Sub
 
+    Private Sub tbINC_TextChanged(sender As Object, e As EventArgs) Handles tbINC.TextChanged
 
-
-
-
-
-
-
-
-
-
+    End Sub
 
 
 
