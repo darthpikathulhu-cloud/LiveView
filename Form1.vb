@@ -1,6 +1,7 @@
 ﻿Imports System
 Imports System.ComponentModel
 Imports System.Diagnostics
+Imports System.Drawing.Imaging
 Imports System.Globalization
 Imports System.IO
 Imports System.Runtime.InteropServices
@@ -66,6 +67,56 @@ Module ExportImport
     End Function
 
 
+
+    Public Function SaveFormScreenshotNextToSpreadsheet(targetForm As Form, spreadsheetFilePath As String) As String
+        If targetForm Is Nothing Then Throw New ArgumentNullException(NameOf(targetForm))
+        If String.IsNullOrWhiteSpace(spreadsheetFilePath) Then _
+        Throw New ArgumentException("Spreadsheet file path cannot be empty.", NameOf(spreadsheetFilePath))
+
+        Dim pngPath As String = Path.ChangeExtension(spreadsheetFilePath, ".png")
+        Dim dir As String = Path.GetDirectoryName(pngPath)
+        If String.IsNullOrEmpty(dir) Then _
+        Throw New ArgumentException("Invalid spreadsheet path.", NameOf(spreadsheetFilePath))
+        Directory.CreateDirectory(dir)
+
+        ' Make sure our app window is the foreground window so CopyFromScreen captures it (not Excel).
+        ' Give the UI a moment to settle after export.
+        Try
+            targetForm.Activate()
+        Catch
+            ' Ignore if cannot activate.
+        End Try
+        Application.DoEvents()
+        Thread.Sleep(120) ' small pause to avoid racing with Excel focus/paint
+
+        ' Ensure layout is up to date
+        targetForm.Refresh()
+        targetForm.Update()
+
+        Using bmp As New Bitmap(targetForm.Width, targetForm.Height)
+            Dim captured As Boolean = False
+
+            ' Preferred: DrawToBitmap (crisp vector rendering for standard controls)
+            Try
+                targetForm.DrawToBitmap(bmp, New Rectangle(0, 0, bmp.Width, bmp.Height))
+                captured = True
+            Catch
+                ' Some controls (e.g., GPU-accelerated, browser controls) may not render here
+            End Try
+
+            ' Fallback: capture the rectangle from the screen (reliable for "what you see")
+            If Not captured Then
+                Dim topLeftOnScreen As Point = targetForm.PointToScreen(Point.Empty)
+                Using g As Graphics = Graphics.FromImage(bmp)
+                    g.CopyFromScreen(topLeftOnScreen, Point.Empty, targetForm.Size)
+                End Using
+            End If
+
+            bmp.Save(pngPath, ImageFormat.Png)
+        End Using
+
+        Return pngPath
+    End Function
 
 
 
@@ -170,6 +221,8 @@ Module ExportImport
             wb.Close(SaveChanges:=False)
             xlApp.Quit()
 
+            Dim screenshotPath As String = SaveFormScreenshotNextToSpreadsheet(f, filePath)
+
             Return filePath
 
         Catch ex As Exception
@@ -186,6 +239,9 @@ Module ExportImport
             ReleaseCom(wsSummary) : ReleaseCom(wsFindings) : ReleaseCom(wsActions) : ReleaseCom(wsTeams)
             ReleaseCom(wb) : ReleaseCom(xlApp)
         End Try
+
+
+
     End Function
 
     ' Load data from a workbook previously exported by ExportFormToExcel
