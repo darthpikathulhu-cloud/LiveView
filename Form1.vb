@@ -17,19 +17,55 @@ Imports WF = System.Windows.Forms
 Module ExportImport
 
     ' ======== CONFIG: set your shared path here ========
-    'Public Const SHARE_ROOT As String = "C:\Users\rroda03\OneDrive - Safeway, Inc\LiveView Repository" ' <-- change this
-    Public Const SHARE_ROOT As String = "C:\Users\rroda03\Safeway, Inc\Safeway, Inc - LiveView Repository"
-    'Public Const SHARE_ROOT As String = "https://rxsafeway.sharepoint.com/sites/ISCC/Shared Documents/04 - Major Issue List/"
-
-
-    'Public Const SHARE_ROOT As String = "\\rxsafeway.sharepoint.com@SSL\sites\ISCC\Shared Documents\04 - Major Issue List"
-
-    'Public Const SHARE_ROOT As String = "\\rxsafeway.sharepoint.com@SSL\sites\ISCC\Shared Documents\04 - Major Issue List"
-    ' Example: "\\filesrv01\Ops\MI_Console\Exports"
-
-    ' ========= PUBLIC API =========
+    'Public Const SHARE_ROOT As String = "C:\Users\rroda03\Safeway, Inc\Safeway, Inc - LiveView Repository"
+    Public ReadOnly Property SHARE_ROOT As String =
+    Path.Combine("C:\Users", Environment.UserName, "Safeway, Inc", "Safeway, Inc - LiveView Repository")
 
     ' Save everything to one XLSX (3 sheets) and return the full path
+
+
+    ' Old version hates spaces :D
+
+    'Private Function ToSafeFileSegment(input As String, Optional maxLen As Integer = 40) As String
+    '    If String.IsNullOrWhiteSpace(input) Then Return String.Empty
+
+    '    ' Remove or replace invalid filename characters
+    '    Dim invalid = IO.Path.GetInvalidFileNameChars()
+    '    Dim cleaned = New String(input.
+    '                         Select(Function(ch) If(invalid.Contains(ch), "_"c, ch)).
+    '                         ToArray())
+
+    '    ' Collapse whitespace
+    '    cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "\s+", " ").Trim()
+
+    '    ' Optional: replace spaces with underscores to keep things tidy
+    '    cleaned = cleaned.Replace(" "c, "_"c)
+
+    '    ' Truncate to avoid overly long names
+    '    If cleaned.Length > maxLen Then
+    '        cleaned = cleaned.Substring(0, maxLen)
+    '    End If
+
+    '    Return cleaned
+    'End Function
+
+
+
+    ' -- version includes spaces, above converts them to underscore '
+    Private Function ToSafeFileSegment(input As String, Optional maxLen As Integer = 40) As String
+        If String.IsNullOrWhiteSpace(input) Then Return String.Empty
+
+        Dim invalid = IO.Path.GetInvalidFileNameChars()
+        Dim cleaned = New String(input.Select(Function(ch) If(invalid.Contains(ch), " "c, ch)).ToArray())
+
+        cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "\s+", " ").Trim()
+
+        If cleaned.Length > maxLen Then cleaned = cleaned.Substring(0, maxLen)
+
+        Return cleaned
+    End Function
+
+
 
 
 
@@ -38,10 +74,39 @@ Module ExportImport
 
 
 
+
         ' Build file name (you can include your INC if you have it)
 
-        Dim stamp As String = DateTime.Now.ToString("yyyyMMdd_HHmmss")
-        Dim filePath As String = Path.Combine(SHARE_ROOT, $"INC_{stamp}.xlsx")
+        Dim stamp As String = DateTime.Now.ToString("yyMMdd_HHmm")
+
+
+        Dim prioRaw As String = If(f.btnPrio.Text = "Raise to P1", "P2", "P1")
+
+        Dim miRaw As String = If(f.btnPromoted.Text = "Promoted", "Non-MI", "MI")
+
+        Dim incSafe As String = ToSafeFileSegment(If(f.tbINC.Text, String.Empty), 30)
+
+        Dim prioSafe As String = ToSafeFileSegment(prioRaw, 10)
+
+        Dim miSafe As String = ToSafeFileSegment(miRaw, 10)
+
+        Dim descSafe As String = ToSafeFileSegment(String.Join(" ", f.tbDesc.Text.Split({vbCr, vbLf}, StringSplitOptions.RemoveEmptyEntries)), 50)
+
+        Dim userId As String = ToSafeFileSegment(Environment.UserName)
+
+        Dim userSafe As String = ToSafeFileSegment(userId, 40)
+
+        If String.IsNullOrWhiteSpace(incSafe) Then incSafe = "NO_INC"
+        If String.IsNullOrWhiteSpace(descSafe) Then descSafe = "NoDesc"
+        If String.IsNullOrWhiteSpace(userSafe) Then userSafe = "UnknownUser"
+
+        Dim fileName As String = $"{incSafe} - {prioSafe}({miSafe}) - {descSafe} - {stamp}.xlsx"
+        Dim filePath As String = IO.Path.Combine(SHARE_ROOT, fileName)
+
+
+        'Dim filePath As String = Path.Combine(SHARE_ROOT, $"INC_{stamp}.xlsx")
+
+
 
 
         Dim xlApp As Excel.Application = Nothing
@@ -341,8 +406,29 @@ Module ExportImport
         If map.ContainsKey("Incident Number") Then f.tbINC.Text = map("Incident Number")
         If map.ContainsKey("Incident Description") Then f.tbDesc.Text = map("Incident Description")
         If map.ContainsKey("Business Impact") Then f.rtbBusinessImpact.Text = map("Business Impact")
-        If map.ContainsKey("Priority") Then f.lblPrio.Text = map("Priority")
-        If map.ContainsKey("Mi State") Then f.lblMIState.Text = map("MI State")
+
+        If map.ContainsKey("Priority") Then
+            If map("Priority") = "P2" Then
+                f.pbPrio.Image = My.Resources.icon_P2
+                f.btnPrio.Text = "Raise to P1"
+            ElseIf map("Priority") = "P1" Then
+                f.pbPrio.Image = My.Resources.icon_P1
+                f.btnPrio.Text = "Lower to P2"
+            End If
+            f.lblPrio.Text = "Priority"
+        End If
+
+        If map.ContainsKey("MI State") Then
+            If map("MI State") = "MI" Then
+                f.picboxMIState.Image = My.Resources.Proposed_to_MI
+                f.btnPromoted.Text = "Demoted"
+            ElseIf map("MI State") = "Non-MI" Then
+                f.picboxMIState.Image = My.Resources.Non_MI
+                f.btnPromoted.Text = "Promoted"
+            End If
+
+        End If
+
         If map.ContainsKey("CC Engagement Time") Then f.lblCCEngagementDurationTimer.Text = map("CC Engagement Time")
         If map.ContainsKey("Incident Commander") Then f.tbCommander.Text = map("Incident Commander")
         If map.ContainsKey("Communications Lead") Then f.tbCommsLead.Text = map("Communications Lead")
@@ -409,6 +495,17 @@ Module ExportImport
 
             Dim cells(4) As TextBox
             For c = 0 To 4
+
+
+
+                Dim raw As String = If(c < row.Length, row(c), String.Empty)
+
+                ' Normalize only for columns 3 & 4 (0-based: 2 and 3)
+                Dim display As String =
+                If(c = 2 OrElse c = 3, NormalizeTs(raw), raw)
+
+
+
                 Dim tb As New TextBox() With {
                     .AutoSize = False,
                     .Multiline = False,
@@ -417,7 +514,7 @@ Module ExportImport
                     .BorderStyle = BorderStyle.None,
                     .Margin = New Padding(2),
                     .ReadOnly = True,
-                    .Text = If(c < row.Length, row(c), "")
+                    .Text = display
                 }
                 cells(c) = tb
                 f.tlpActionItemsB.Controls.Add(tb, c, r)
@@ -440,6 +537,8 @@ Module ExportImport
             Dim r As Integer = f.tlpTeamEngaged.RowCount
             f.tlpTeamEngaged.RowCount += 1
             f.tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+            Dim timeRaw As String = If(row.Length > 1, row(1), String.Empty)
+
 
             Dim tbTeam As New TextBox() With {
                 .AutoSize = False, .Multiline = False, .Height = 26,
@@ -449,7 +548,7 @@ Module ExportImport
             Dim tbTime As New TextBox() With {
                 .AutoSize = False, .Multiline = False, .Height = 26,
                 .Dock = DockStyle.Fill, .BorderStyle = BorderStyle.None, .Margin = New Padding(2),
-                .ReadOnly = True, .Text = If(row.Length > 1, row(1), "")
+                .ReadOnly = True, .Text = NormalizeTs(timeRaw)
             }
 
             f.tlpTeamEngaged.Controls.Add(tbTeam, 0, r)
@@ -494,6 +593,58 @@ Module ExportImport
     End Function
 
 
+    'Private Function NormalizeTs(raw As String) As String
+    '    If String.IsNullOrWhiteSpace(raw) Then Return String.Empty
+
+    '    Dim s As String = raw.Trim()
+    '    Dim dt As DateTime
+
+    '    ' 1) Try Excel serial (OADate) first
+    '    Dim serial As Double
+    '    If Double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, serial) Then
+    '        Try
+    '            dt = DateTime.FromOADate(serial)
+    '            Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+    '        Catch
+    '            ' If FromOADate throws, fall through to string parsing
+    '        End Try
+    '    End If
+
+    '    ' 2) Try explicit formats you expect to see
+    '    Dim formats As String() = {
+    '    "yyyy/MM/dd HH:mm:ss",
+    '    "yyyy/MM/dd hh:mm:ss tt",
+    '    "yyyy-MM-dd HH:mm:ss",
+    '    "yyyy-MM-dd hh:mm:ss tt",
+    '    "M/d/yyyy h:mm tt",
+    '    "M/d/yyyy H:mm",
+    '    "MM/dd/yyyy hh:mm:ss tt",
+    '    "MM/dd/yyyy HH:mm:ss",
+    '    "MM/dd/yyyy",
+    '    "yyyy-MM-dd",
+    '    "yyyy/MM/dd",
+    '    "h:mm tt",
+    '    "H:mm"
+    '}
+
+    '    If DateTime.TryParseExact(s, formats, CultureInfo.InvariantCulture,
+    '                          DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal, dt) Then
+    '        Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+    '    End If
+
+    '    ' 3) Last resort: general TryParse with current culture (if you want this)
+    '    If DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.AssumeLocal, dt) Then
+    '        Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+    '    End If
+
+    '    ' 4) Could not parse
+    '    Return String.Empty
+    'End Function
+
+
+
+
+
     Private Function NormalizeTs(raw As String) As String
         If String.IsNullOrWhiteSpace(raw) Then Return String.Empty
 
@@ -502,16 +653,40 @@ Module ExportImport
 
         ' 1) Try Excel serial (OADate) first
         Dim serial As Double
+
+        ' Try invariant first (e.g., "45678.5")
         If Double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, serial) Then
             Try
                 dt = DateTime.FromOADate(serial)
                 Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
             Catch
-                ' If FromOADate throws, fall through to string parsing
+                ' fall through
             End Try
         End If
 
-        ' 2) Try explicit formats you expect to see
+        ' Try current culture too (e.g., "45678,5")
+        If Double.TryParse(s, NumberStyles.Float, CultureInfo.CurrentCulture, serial) Then
+            Try
+                dt = DateTime.FromOADate(serial)
+                Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+            Catch
+                ' fall through
+            End Try
+        End If
+
+        ' Optional: remove thousands separators and retry as numeric (works for most cultures)
+        Dim sNoGroup As String = s.Replace(CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator, "")
+        If sNoGroup <> s Then
+            If Double.TryParse(sNoGroup, NumberStyles.Float, CultureInfo.CurrentCulture, serial) Then
+                Try
+                    dt = DateTime.FromOADate(serial)
+                    Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+                Catch
+                End Try
+            End If
+        End If
+
+        ' 2) Try explicit formats you expect to see (string dates/times)
         Dim formats As String() = {
         "yyyy/MM/dd HH:mm:ss",
         "yyyy/MM/dd hh:mm:ss tt",
@@ -528,12 +703,17 @@ Module ExportImport
         "H:mm"
     }
 
-        If DateTime.TryParseExact(s, formats, CultureInfo.InvariantCulture,
-                              DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal, dt) Then
+        If DateTime.TryParseExact(
+        s,
+        formats,
+        CultureInfo.InvariantCulture,
+        DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal,
+        dt) Then
+
             Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
         End If
 
-        ' 3) Last resort: general TryParse with current culture (if you want this)
+        ' 3) Last resort: general TryParse with current culture
         If DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.AssumeLocal, dt) Then
             Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
         End If
@@ -541,6 +721,7 @@ Module ExportImport
         ' 4) Could not parse
         Return String.Empty
     End Function
+
 
 
 
@@ -555,16 +736,7 @@ End Module
 
 Public Class Form1
 
-    ' === Globals ===
-
-    'Timers
-    'Private curDate As Date = Date.Now
-    'Private mst As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("US Mountain Standard Time")
-    'Private pst As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time")
-    'Private mnl As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila")
-    'Private curTimeMST As Date = TimeZoneInfo.ConvertTime(curDate, mst)
-    'Private curTimePST As Date = TimeZoneInfo.ConvertTime(curDate, pst)
-    'Private curTimeMNL As Date = TimeZoneInfo.ConvertTime(curDate, mnl)
+    ' === Globals === '
 
     Private sw As New Stopwatch()
 
@@ -572,6 +744,7 @@ Public Class Form1
     Private _noteIndex As Integer = 0
     Private showingImage1 As Boolean = True
     Private showingImage2 As Boolean = True
+    Public prio As String = ""
 
 
     ' Keep the parsed start time here when valid
@@ -683,9 +856,11 @@ Public Class Form1
         If showingImage2 Then
             pbPrio.Image = My.Resources.icon_P1
             btnPrio.Text = "Lower to P2"
+            prio = "P1"
         Else
             pbPrio.Image = My.Resources.icon_P2
             btnPrio.Text = "Raise to P1"
+            prio = "P2"
         End If
         showingImage2 = Not showingImage2
 
@@ -871,13 +1046,13 @@ Public Class Form1
         tlpActionItemsB.Margin = New Padding(0)
         tlpActionItemsB.CellBorderStyle = TableLayoutPanelCellBorderStyle.None
 
-        ' 5 percent-based columns: 20% | 50% | 10% | 10% | 10%
+        ' 5 percent-based columns: 20% | 40% | 15% | 15% | 10%
         tlpActionItemsB.ColumnCount = 5
         tlpActionItemsB.ColumnStyles.Clear()
         tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F)) ' Team
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F)) ' Action Plan
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' Time Started
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' ETA
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 40.0F)) ' Action Plan
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 15.0F)) ' Time Started
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 15.0F)) ' ETA
         tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' Status/Reason
 
         tlpActionItemsB.RowCount = 0
@@ -1183,6 +1358,21 @@ Public Class Form1
         AddHandler te2_TeamTB.KeyDown, AddressOf TE2_SubmitOnEnter
         AddHandler te2_TimeTB.KeyDown, AddressOf TE2_SubmitOnEnter
 
+        AddHandler te2_TimeTB.DoubleClick, Sub(s, e) ShowDateTimeDialogFor(te2_TimeTB)
+
+        ' Optional: F4 opens the picker (like many date editors)
+        AddHandler te2_TimeTB.KeyDown, Sub(s, e)
+                                                If e.KeyCode = Keys.F4 Then
+                                                    e.SuppressKeyPress = True
+                                               ShowDateTimeDialogFor(te2_TimeTB)
+                                           End If
+                                       End Sub
+
+
+
+
+
+
         tlpTeamEngaged.Controls.Add(te2_TeamTB, 0, r)
         tlpTeamEngaged.Controls.Add(te2_TimeTB, 1, r)
 
@@ -1487,6 +1677,132 @@ Public Class Form1
             End If
         End Using
     End Sub
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Private Sub ResetTable(tlp As TableLayoutPanel)
+        tlp.SuspendLayout()
+        ' Dispose controls to avoid leaks
+        For Each ctrl As Control In tlp.Controls.OfType(Of Control).ToList()
+            ctrl.Dispose()
+        Next
+        tlp.Controls.Clear()
+        tlp.RowStyles.Clear()
+        tlp.RowCount = 0
+        tlp.ResumeLayout()
+    End Sub
+
+    Private Sub ResetToInitialState()
+        ' 1) Stop timers and reset stopwatch
+        Try
+            Timer1.Enabled = False
+            tmrIssueDuration.Stop()
+        Catch
+        End Try
+        Try
+            sw.Reset()
+        Catch
+        End Try
+
+        ' 2) Clear primary text fields
+        tbINC.Clear()
+        tbDesc.Clear()
+        rtbBusinessImpact.Clear()
+        tbCommander.Clear()
+        tbCommsLead.Clear()
+        tbLogisticsLead.Clear()
+        tbTechLead.Clear()
+        tbStartTime.Clear()
+
+        ' Reset duration labels
+        lblIssueDurationTimer.Text = "No Valid Start Time"
+        lblCCEngagementDurationTimer.Text = "00:00:00"
+
+        ' 3) Reset toggle visuals back to initial intent
+        ' Adjust these to whatever your "initial execution" looked like in the designer.
+        showingImage1 = True
+        showingImage2 = True
+
+        ' Priority defaults
+        pbPrio.Image = My.Resources.icon_P2
+        btnPrio.Text = "Raise to P1"
+        lblPrio.Text = "Priority"
+
+        ' MI state defaults
+        picboxMIState.Image = My.Resources.Non_MI
+        btnPromoted.Text = "Promoted"
+
+        ' 4) Clear dynamic tables and re-initialize like first load
+
+        ' --- Findings ---
+        ResetTable(tlpFindings)
+        InitFindingsTable()   ' adds header
+        AddInputRow()         ' adds the first editable row
+        currentInputBox = Nothing
+        currentTsLabel = Nothing
+
+        ' --- Action Items B ---
+        ResetTable(tlpActionItemsB)
+        InitActionItemsTable_B()    ' adds header
+        AddInputRow_ActionItems_B() ' adds the first editable row
+        aiB_Team = Nothing
+        aiB_ActionPlan = Nothing
+        aiB_TimeStarted = Nothing
+        aiB_ETA = Nothing
+        aiB_StatusReason = Nothing
+
+        ' --- Team Engaged (TE2) ---
+        ResetTable(tlpTeamEngaged)
+        ' EnsureInitialized_TE2() guards against double init, but we want a hard re-init
+        te2_IsInitialized = False
+        InitTeamEngagedTable_TE2()  ' adds header
+        AddInputRow_TeamEngaged_TE2()
+        te2_TeamTB = Nothing
+        te2_TimeTB = Nothing
+
+        ' 5) Reset scroll position (optional)
+        pnlFindings.AutoScrollPosition = New Point(0, 0)
+        pnlActionItemsB.AutoScrollPosition = New Point(0, 0)
+        pnlTeamEngaged.AutoScrollPosition = New Point(0, 0)
+
+        ' 6) Re-validate timers/state like on load
+        UpdateElapsedLabel(TimeSpan.Zero)
+        ValidateAndStartIssueTimer() ' will show "No Valid Start Time" until tbStartTime is set
+
+        ' 7) Restart UI tick + stopwatch if you want the running clock again
+        Timer1.Interval = 100
+        Timer1.Enabled = True
+
+        sw.Start()
+    End Sub
+
+    Private Sub btnClear_Click(sender As Object, e As EventArgs) Handles btnClear.Click
+        ' Optional: confirm with the user
+        ' If MessageBox.Show("Clear all data and reset the form?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.No Then Return
+
+        ResetToInitialState()
+    End Sub
+
+
+
+
 
 
 
