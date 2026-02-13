@@ -389,7 +389,6 @@ Partial Class Form1
         tbStartTime.Name = "tbStartTime"
         tbStartTime.Size = New Size(323, 23)
         tbStartTime.TabIndex = 19
-        tbStartTime.Text = "<Click To Set (MST)>"
         ' 
         ' lblStartTime
         ' 

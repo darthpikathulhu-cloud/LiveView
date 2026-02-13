@@ -1,14 +1,15 @@
-﻿Imports WF = System.Windows.Forms
-Imports System
-Imports System.Diagnostics
-Imports System.Windows.Forms
+﻿Imports System
 Imports System.ComponentModel
+Imports System.Diagnostics
 Imports System.Globalization
 Imports System.IO
 Imports System.Runtime.InteropServices
-Imports Excel = Microsoft.Office.Interop.Excel
 Imports System.Security.Cryptography.X509Certificates
 Imports System.Text.RegularExpressions
+Imports System.Threading
+Imports System.Windows.Forms
+Imports Excel = Microsoft.Office.Interop.Excel
+Imports WF = System.Windows.Forms
 
 
 
@@ -16,17 +17,19 @@ Imports System.Text.RegularExpressions
 Module ExportImport
 
     ' ======== CONFIG: set your shared path here ========
-    Public Const SHARE_ROOT As String = "C:\Users\rroda03\OneDrive - Safeway, Inc\Desktop" ' <-- change this
+    'Public Const SHARE_ROOT As String = "C:\Users\rroda03\OneDrive - Safeway, Inc\LiveView Repository" ' <-- change this
+    Public Const SHARE_ROOT As String = "C:\Users\rroda03\Safeway, Inc\Safeway, Inc - LiveView Repository"
+    'Public Const SHARE_ROOT As String = "https://rxsafeway.sharepoint.com/sites/ISCC/Shared Documents/04 - Major Issue List/"
+
+
+    'Public Const SHARE_ROOT As String = "\\rxsafeway.sharepoint.com@SSL\sites\ISCC\Shared Documents\04 - Major Issue List"
+
+    'Public Const SHARE_ROOT As String = "\\rxsafeway.sharepoint.com@SSL\sites\ISCC\Shared Documents\04 - Major Issue List"
     ' Example: "\\filesrv01\Ops\MI_Console\Exports"
 
     ' ========= PUBLIC API =========
 
     ' Save everything to one XLSX (3 sheets) and return the full path
-
-
-
-
-
 
 
 
@@ -38,7 +41,6 @@ Module ExportImport
         ' Build file name (you can include your INC if you have it)
 
         Dim stamp As String = DateTime.Now.ToString("yyyyMMdd_HHmmss")
-        Dim fName As String = ""
         Dim filePath As String = Path.Combine(SHARE_ROOT, $"INC_{stamp}.xlsx")
 
 
@@ -70,9 +72,9 @@ Module ExportImport
             wsFindings = CType(wb.Worksheets.Add(After:=wsSummary), Excel.Worksheet)
             wsFindings.Name = "Findings"
             wsActions = CType(wb.Worksheets.Add(After:=wsFindings), Excel.Worksheet)
-            wsActions.Name = "ActionItemsB"
+            wsActions.Name = "Action Items"
             wsTeams = CType(wb.Worksheets.Add(After:=wsActions), Excel.Worksheet)
-            wsTeams.Name = "TeamEngaged"
+            wsTeams.Name = "Teams Engaged"
 
             ' Write Summary (Key/Value)
             wsSummary.Cells(1, 1).Value = "Key"
@@ -145,12 +147,12 @@ Module ExportImport
             ApplyFindingsToForm(f, findings)
 
             ' 3) Action Items B
-            Dim wsActions = CType(wb.Worksheets("ActionItemsB"), Excel.Worksheet)
+            Dim wsActions = CType(wb.Worksheets("Action Items"), Excel.Worksheet)
             Dim actions = ReadSheet(wsActions, hasHeader:=True)
             ApplyActionItemsBToForm(f, actions)
 
             ' 4) Team Engaged
-            Dim wsTeams = CType(wb.Worksheets("TeamEngaged"), Excel.Worksheet)
+            Dim wsTeams = CType(wb.Worksheets("Teams Engaged"), Excel.Worksheet)
             Dim teams = ReadSheet(wsTeams, hasHeader:=True)
             ApplyTeamEngagedToForm(f, teams)
 
@@ -319,14 +321,20 @@ Module ExportImport
 
         ' Parse and convert datetime to correct format
 
-        f.tbStartTime.Text = map("Start Time")
+        If f.tbStartTime.Text IsNot "" Then
+            f.tbStartTime.Text = map("Start Time")
+            Dim raw As String = f.tbStartTime.Text.Trim()
+            Dim serial As Double = Double.Parse(raw, System.Globalization.CultureInfo.InvariantCulture)
 
-        Dim raw As String = f.tbStartTime.Text.Trim()
-        Dim serial As Double = Double.Parse(raw, System.Globalization.CultureInfo.InvariantCulture)
+            Dim dt As DateTime = DateTime.FromOADate(serial)
 
-        Dim dt As DateTime = DateTime.FromOADate(serial)
+            f.tbStartTime.Text = dt.ToString("yyyy/MM/dd hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture)
 
-        f.tbStartTime.Text = dt.ToString("yyyy/MM/dd hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture)
+        Else
+            f.tbStartTime.Text = Date.Now.AddHours(-1).ToString("yyyy/MM/dd hh:mm:ss tt")
+        End If
+
+
 
         ' Manual mapping of other fields
 
@@ -356,7 +364,10 @@ Module ExportImport
         ' Add rows as read-only labels
         For Each row In data
             Dim finding As String = If(row.Length > 0, row(0), "")
-            Dim ts As String = If(row.Length > 1, row(1), "")
+            Dim tsRaw As String = If(row.Length > 1, row(1), "")
+            'Dim ts As String = If(row.Length > 1, row(1), "")
+
+            Dim ts As String = NormalizeTs(tsRaw)
 
             Dim r As Integer = f.tlpFindings.RowCount
             f.tlpFindings.RowCount += 1
@@ -482,6 +493,58 @@ Module ExportImport
         Return s
     End Function
 
+
+    Private Function NormalizeTs(raw As String) As String
+        If String.IsNullOrWhiteSpace(raw) Then Return String.Empty
+
+        Dim s As String = raw.Trim()
+        Dim dt As DateTime
+
+        ' 1) Try Excel serial (OADate) first
+        Dim serial As Double
+        If Double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, serial) Then
+            Try
+                dt = DateTime.FromOADate(serial)
+                Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+            Catch
+                ' If FromOADate throws, fall through to string parsing
+            End Try
+        End If
+
+        ' 2) Try explicit formats you expect to see
+        Dim formats As String() = {
+        "yyyy/MM/dd HH:mm:ss",
+        "yyyy/MM/dd hh:mm:ss tt",
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd hh:mm:ss tt",
+        "M/d/yyyy h:mm tt",
+        "M/d/yyyy H:mm",
+        "MM/dd/yyyy hh:mm:ss tt",
+        "MM/dd/yyyy HH:mm:ss",
+        "MM/dd/yyyy",
+        "yyyy-MM-dd",
+        "yyyy/MM/dd",
+        "h:mm tt",
+        "H:mm"
+    }
+
+        If DateTime.TryParseExact(s, formats, CultureInfo.InvariantCulture,
+                              DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal, dt) Then
+            Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+        End If
+
+        ' 3) Last resort: general TryParse with current culture (if you want this)
+        If DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.AssumeLocal, dt) Then
+            Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
+        End If
+
+        ' 4) Could not parse
+        Return String.Empty
+    End Function
+
+
+
+
 End Module
 
 
@@ -523,6 +586,86 @@ Public Class Form1
         'Dim mnlNow As Date = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, mnl)
 
     End Sub
+
+
+
+
+
+    Private Const TS_FORMAT As String = "yyyy/MM/dd hh:mm:ss tt"
+
+    Private Sub ShowDateTimeDialogFor(textBox As TextBox)
+        Using dlg As New Form()
+            dlg.Text = "Select Date & Time"
+            dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.MinimizeBox = False
+            dlg.MaximizeBox = False
+            dlg.ShowInTaskbar = False
+            dlg.ClientSize = New Size(360, 110)
+
+            Dim dtp As New DateTimePicker() With {
+            .Format = DateTimePickerFormat.Custom,
+            .CustomFormat = TS_FORMAT,
+            .ShowUpDown = True,
+            .Left = 12,
+            .Top = 12,
+            .Width = dlg.ClientSize.Width - 24,
+            .Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+        }
+
+            ' Initialize from current textbox if parseable
+            Dim initial As DateTime = DateTime.Now
+            Dim parsed As DateTime
+            Dim txt As String = If(textBox.Text, String.Empty).Trim()
+            If DateTime.TryParseExact(txt, TS_FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, parsed) Then
+                initial = parsed
+            ElseIf DateTime.TryParse(txt, parsed) Then
+                initial = parsed
+            End If
+            dtp.Value = initial
+
+            Dim btnOK As New Button() With {.Text = "OK", .DialogResult = DialogResult.OK, .Width = 80, .Height = 28}
+            Dim btnCancel As New Button() With {.Text = "Cancel", .DialogResult = DialogResult.Cancel, .Width = 80, .Height = 28}
+
+            ' Button positions (right‑aligned)
+            btnCancel.Left = dlg.ClientSize.Width - btnCancel.Width - 12
+            btnOK.Left = btnCancel.Left - btnOK.Width - 8
+            btnOK.Top = 50
+            btnCancel.Top = 50
+
+            dlg.Controls.AddRange({dtp, btnOK, btnCancel})
+            dlg.AcceptButton = btnOK
+            dlg.CancelButton = btnCancel
+
+            If dlg.ShowDialog(Me) = DialogResult.OK Then
+                textBox.Text = dtp.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+            End If
+        End Using
+    End Sub
+
+
+
+
+
+
+    Private Sub NormalizeDateTextbox(tb As TextBox)
+        Dim s = If(tb.Text, String.Empty).Trim()
+        If s.Length = 0 Then Exit Sub
+
+        Dim dt As DateTime
+        If DateTime.TryParseExact(s, TS_FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, dt) _
+       OrElse DateTime.TryParse(s, dt) Then
+            tb.Text = dt.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+        Else
+            ' Invalid -> either clear or show a message; here we clear:
+            tb.Clear()
+            ' Or: MessageBox.Show("Invalid date/time format.")
+        End If
+    End Sub
+
+
+
+
 
 
     Private Sub btnPromoted_Click(sender As Object, e As EventArgs) Handles btnPromoted.Click
@@ -783,6 +926,44 @@ Public Class Form1
         AddHandler aiB_TimeStarted.KeyDown, AddressOf AI_B_SubmitOnEnter
         AddHandler aiB_ETA.KeyDown, AddressOf AI_B_SubmitOnEnter
         AddHandler aiB_StatusReason.KeyDown, AddressOf AI_B_SubmitOnEnter
+
+
+        ' Add these after creating aiB_TimeStarted and aiB_ETA
+        AddHandler aiB_TimeStarted.DoubleClick, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
+        AddHandler aiB_ETA.DoubleClick, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
+        'AddHandler aiB_TimeStarted.Enter, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
+        'AddHandler aiB_ETA.Enter, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
+
+        ' Optional: F4 opens the picker (like many date editors)
+        AddHandler aiB_TimeStarted.KeyDown, Sub(s, e)
+                                                If e.KeyCode = Keys.F4 Then
+                                                    e.SuppressKeyPress = True
+                                                    ShowDateTimeDialogFor(aiB_TimeStarted)
+                                                End If
+                                            End Sub
+
+        AddHandler aiB_ETA.KeyDown, Sub(s, e)
+                                        If e.KeyCode = Keys.F4 Then
+                                            e.SuppressKeyPress = True
+                                            ShowDateTimeDialogFor(aiB_ETA)
+                                        End If
+                                    End Sub
+
+        ' Optional: clicking the textbox also opens the picker
+        ' (Comment these if you prefer single‑click to place caret)
+        'AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
+        'AddHandler aiB_ETA.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
+
+
+
+        AddHandler aiB_TimeStarted.Leave, Sub(s, e) NormalizeDateTextbox(aiB_TimeStarted)
+        AddHandler aiB_ETA.Leave, Sub(s, e) NormalizeDateTextbox(aiB_ETA)
+
+
+
+
+
+
 
         tlpActionItemsB.Controls.Add(aiB_Team, 0, r)
         tlpActionItemsB.Controls.Add(aiB_ActionPlan, 1, r)
@@ -1289,6 +1470,7 @@ Public Class Form1
         End Try
     End Sub
 
+
     ' OPEN/LOAD: Pick a workbook and load back into the form
     Private Sub btnOpen_Click(sender As Object, e As EventArgs) Handles btnOpen.Click
         Using ofd As New OpenFileDialog()
@@ -1305,6 +1487,12 @@ Public Class Form1
             End If
         End Using
     End Sub
+
+
+
+
+
+
 
 
 
