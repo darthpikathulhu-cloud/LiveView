@@ -8,6 +8,7 @@ Imports System.IO
 Imports System.Runtime.InteropServices
 Imports Excel = Microsoft.Office.Interop.Excel
 Imports System.Security.Cryptography.X509Certificates
+Imports System.Text.RegularExpressions
 
 
 
@@ -23,13 +24,10 @@ Module ExportImport
     ' Save everything to one XLSX (3 sheets) and return the full path
 
 
-    Public Function KeyItems(KItems As Form1) As String
 
-        Dim incNum = KItems.tbINC.Text
 
-        Return incNum
 
-    End Function
+
 
 
     Public Function ExportFormToExcel(f As Form1) As String
@@ -317,22 +315,26 @@ Module ExportImport
     Private Sub ApplySummaryToForm(f As Form1, kv As List(Of String()))
         ' Find useful keys
         Dim map = kv.Where(Function(a) a.Length >= 2).ToDictionary(Function(a) a(0), Function(a) a(1))
-        Dim parsed As DateTime
 
-        If DateTime.TryParse(f.tbStartTime.Text, parsed) Then
-            f.tbStartTime.Text = parsed.ToString("yyyy/MM/dd hh:mm:ss tt")
-        Else
-            MessageBox.Show("Invalid date/time format.")
-        End If
 
+        ' Parse and convert datetime to correct format
+
+        f.tbStartTime.Text = map("Start Time")
+
+        Dim raw As String = f.tbStartTime.Text.Trim()
+        Dim serial As Double = Double.Parse(raw, System.Globalization.CultureInfo.InvariantCulture)
+
+        Dim dt As DateTime = DateTime.FromOADate(serial)
+
+        f.tbStartTime.Text = dt.ToString("yyyy/MM/dd hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture)
+
+        ' Manual mapping of other fields
 
         If map.ContainsKey("Incident Number") Then f.tbINC.Text = map("Incident Number")
         If map.ContainsKey("Incident Description") Then f.tbDesc.Text = map("Incident Description")
-        If map.ContainsKey("Start Time") Then f.tbStartTime.Text = map("Start Time")
         If map.ContainsKey("Business Impact") Then f.rtbBusinessImpact.Text = map("Business Impact")
         If map.ContainsKey("Priority") Then f.lblPrio.Text = map("Priority")
         If map.ContainsKey("Mi State") Then f.lblMIState.Text = map("MI State")
-        If map.ContainsKey("Issue Duration") Then f.lblIssueDuration.Text = map("Issue Duration")
         If map.ContainsKey("CC Engagement Time") Then f.lblCCEngagementDurationTimer.Text = map("CC Engagement Time")
         If map.ContainsKey("Incident Commander") Then f.tbCommander.Text = map("Incident Commander")
         If map.ContainsKey("Communications Lead") Then f.tbCommsLead.Text = map("Communications Lead")
@@ -341,6 +343,7 @@ Module ExportImport
 
         ' Re-validate timers after setting start time
         f.ValidateAndStartIssueTimer()
+
     End Sub
 
     Private Sub ApplyFindingsToForm(f As Form1, data As List(Of String()))
@@ -1203,25 +1206,6 @@ Public Class Form1
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     ' When the user finishes editing tbStartTime (focus leaves), re-validate
     Private Sub tbStartTime_Leave(sender As Object, e As EventArgs) Handles tbStartTime.Leave
         ValidateAndStartIssueTimer()
@@ -1292,9 +1276,6 @@ Public Class Form1
 
 
 
-
-
-
     ' EXPORT: Save to shared drive and open in Excel
     Private Sub btnExport_Click(sender As Object, e As EventArgs) Handles btnExport.Click
         Try
@@ -1324,11 +1305,6 @@ Public Class Form1
             End If
         End Using
     End Sub
-
-    Private Sub tbINC_TextChanged(sender As Object, e As EventArgs) Handles tbINC.TextChanged
-
-    End Sub
-
 
 
 
