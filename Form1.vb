@@ -24,35 +24,6 @@ Module ExportImport
 
     ' Save everything to one XLSX (3 sheets) and return the full path
 
-
-    ' Old version hates spaces :D
-
-    'Private Function ToSafeFileSegment(input As String, Optional maxLen As Integer = 40) As String
-    '    If String.IsNullOrWhiteSpace(input) Then Return String.Empty
-
-    '    ' Remove or replace invalid filename characters
-    '    Dim invalid = IO.Path.GetInvalidFileNameChars()
-    '    Dim cleaned = New String(input.
-    '                         Select(Function(ch) If(invalid.Contains(ch), "_"c, ch)).
-    '                         ToArray())
-
-    '    ' Collapse whitespace
-    '    cleaned = System.Text.RegularExpressions.Regex.Replace(cleaned, "\s+", " ").Trim()
-
-    '    ' Optional: replace spaces with underscores to keep things tidy
-    '    cleaned = cleaned.Replace(" "c, "_"c)
-
-    '    ' Truncate to avoid overly long names
-    '    If cleaned.Length > maxLen Then
-    '        cleaned = cleaned.Substring(0, maxLen)
-    '    End If
-
-    '    Return cleaned
-    'End Function
-
-
-
-    ' -- version includes spaces, above converts them to underscore '
     Private Function ToSafeFileSegment(input As String, Optional maxLen As Integer = 40) As String
         If String.IsNullOrWhiteSpace(input) Then Return String.Empty
 
@@ -122,8 +93,6 @@ Module ExportImport
 
     Public Function ExportFormToExcel(f As Form1) As String
         Directory.CreateDirectory(SHARE_ROOT)
-
-
 
 
         ' Build file name (you can include your INC if you have it)
@@ -332,7 +301,7 @@ Module ExportImport
     Private Function CollectSummary(f As Form1) As List(Of (String, String))
         Dim s As New List(Of (String, String))()
         ' Add whatever high-level fields you want to persist
-        s.Add(("Exported At", DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")))
+        s.Add(("Exported At", DateTime.Now.ToString("yyyy/MM/dd hh:mm:ss tt")))
         s.Add(("Incident Number", f.tbINC.Text))
         s.Add(("Incident Description", f.tbDesc.Text))
         s.Add(("Business Impact", f.rtbBusinessImpact.Text))
@@ -440,20 +409,32 @@ Module ExportImport
         Dim map = kv.Where(Function(a) a.Length >= 2).ToDictionary(Function(a) a(0), Function(a) a(1))
 
 
-        ' Parse and convert datetime to correct format
+        ' map: Dictionary(Of String, String)
+        If map.ContainsKey("Start Time") Then
+            Dim raw As String = If(map("Start Time"), String.Empty).Trim()
 
-        If f.tbStartTime.Text IsNot "" Then
-            f.tbStartTime.Text = map("Start Time")
-            Dim raw As String = f.tbStartTime.Text.Trim()
-            Dim serial As Double = Double.Parse(raw, System.Globalization.CultureInfo.InvariantCulture)
+            Dim parsed As DateTime
+            Dim serial As Double
 
-            Dim dt As DateTime = DateTime.FromOADate(serial)
+            ' Try Excel serial (OADate)
+            If Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, serial) Then
+                parsed = DateTime.FromOADate(serial)
 
-            f.tbStartTime.Text = dt.ToString("yyyy/MM/dd hh:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture)
+                ' Otherwise, try as a date/time string
+            ElseIf DateTime.TryParse(raw, parsed) Then
+                ' parsed ok
 
+                ' Fallback if unparseable
+            Else
+                parsed = DateTime.Now.AddHours(-1)
+            End If
+
+            f.tbStartTime.Text = parsed.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
         Else
-            f.tbStartTime.Text = Date.Now.AddHours(-1).ToString("yyyy/MM/dd hh:mm:ss tt")
+            ' Key missing – set a sensible default
+            f.tbStartTime.Text = DateTime.Now.AddHours(-1).ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
         End If
+
 
 
 
@@ -648,59 +629,6 @@ Module ExportImport
         Return s
     End Function
 
-
-    'Private Function NormalizeTs(raw As String) As String
-    '    If String.IsNullOrWhiteSpace(raw) Then Return String.Empty
-
-    '    Dim s As String = raw.Trim()
-    '    Dim dt As DateTime
-
-    '    ' 1) Try Excel serial (OADate) first
-    '    Dim serial As Double
-    '    If Double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, serial) Then
-    '        Try
-    '            dt = DateTime.FromOADate(serial)
-    '            Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
-    '        Catch
-    '            ' If FromOADate throws, fall through to string parsing
-    '        End Try
-    '    End If
-
-    '    ' 2) Try explicit formats you expect to see
-    '    Dim formats As String() = {
-    '    "yyyy/MM/dd HH:mm:ss",
-    '    "yyyy/MM/dd hh:mm:ss tt",
-    '    "yyyy-MM-dd HH:mm:ss",
-    '    "yyyy-MM-dd hh:mm:ss tt",
-    '    "M/d/yyyy h:mm tt",
-    '    "M/d/yyyy H:mm",
-    '    "MM/dd/yyyy hh:mm:ss tt",
-    '    "MM/dd/yyyy HH:mm:ss",
-    '    "MM/dd/yyyy",
-    '    "yyyy-MM-dd",
-    '    "yyyy/MM/dd",
-    '    "h:mm tt",
-    '    "H:mm"
-    '}
-
-    '    If DateTime.TryParseExact(s, formats, CultureInfo.InvariantCulture,
-    '                          DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal, dt) Then
-    '        Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
-    '    End If
-
-    '    ' 3) Last resort: general TryParse with current culture (if you want this)
-    '    If DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.AssumeLocal, dt) Then
-    '        Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
-    '    End If
-
-    '    ' 4) Could not parse
-    '    Return String.Empty
-    'End Function
-
-
-
-
-
     Private Function NormalizeTs(raw As String) As String
         If String.IsNullOrWhiteSpace(raw) Then Return String.Empty
 
@@ -778,17 +706,12 @@ Module ExportImport
         Return String.Empty
     End Function
 
-
-
-
-
 End Module
 
 
-
-
-
-
+'
+'~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ FORM SECTION ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+'
 
 Public Class Form1
 
@@ -807,15 +730,65 @@ Public Class Form1
     Private _startFrom As DateTime
 
 
-    Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
 
-        'Dim nowUtc As Date = Date.UtcNow
-        'Dim mstNow As Date = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, mst)
-        'Dim pstNow As Date = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, pst)
-        'Dim mnlNow As Date = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, mnl)
+    Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+
+        InitializeAllSections()
+
+        ValidateAndStartIssueTimer()
+        UpdateElapsedLabel(TimeSpan.Zero)
+
+        Timer1.Interval = 100
+        Timer1.Enabled = True
+        sw.Start()
+
+
+        ApplyLabelStyles(11, True)  ' global normal labels
+        StyleHeaderLabels()          ' optional for header labels
+
+
 
     End Sub
 
+
+
+
+    Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
+
+    End Sub
+
+
+    Private Sub ApplyLabelStyles(Optional fontSize As Single = 10, Optional makeBold As Boolean = False)
+        Dim style As FontStyle = If(makeBold, FontStyle.Bold, FontStyle.Regular)
+
+        For Each lbl As Label In GetAllLabels(Me)
+            lbl.Font = New Font(lbl.Font.FontFamily, fontSize, style)
+        Next
+    End Sub
+
+    Private Function GetAllLabels(parent As Control) As IEnumerable(Of Label)
+        Dim list As New List(Of Label)
+        For Each ctrl As Control In parent.Controls
+            If TypeOf ctrl Is Label Then
+                list.Add(DirectCast(ctrl, Label))
+            End If
+            If ctrl.HasChildren Then
+                list.AddRange(GetAllLabels(ctrl))
+            End If
+        Next
+        Return list
+    End Function
+
+
+
+    Private Sub StyleHeaderLabels()
+        For Each lbl As Label In GetAllLabels(Me)
+            If CStr(lbl.Tag) = "header" Then
+                lbl.Font = New Font(lbl.Font.FontFamily, 10, FontStyle.Bold)
+            End If
+        Next
+    End Sub
 
 
 
@@ -874,9 +847,6 @@ Public Class Form1
 
 
 
-
-
-
     Private Sub NormalizeDateTextbox(tb As TextBox)
         Dim s = If(tb.Text, String.Empty).Trim()
         If s.Length = 0 Then Exit Sub
@@ -891,9 +861,6 @@ Public Class Form1
             ' Or: MessageBox.Show("Invalid date/time format.")
         End If
     End Sub
-
-
-
 
 
 
@@ -937,32 +904,6 @@ Public Class Form1
 
 
 
-
-
-
-
-
-    Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        InitFindingsTable()
-        AddInputRow() ' Initial empty row
-
-        InitActionItemsTable_B()
-        AddInputRow_ActionItems_B()
-
-        EnsureInitialized_TE2()
-
-        ValidateAndStartIssueTimer()
-
-        UpdateElapsedLabel(TimeSpan.Zero)
-
-        Timer1.Interval = 100 ' refresh rate (ms)
-        Timer1.Enabled = True
-
-        sw.Start()
-
-    End Sub
-
-
     Private Sub tmrUi_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
         UpdateElapsedLabel(sw.Elapsed)
     End Sub
@@ -974,30 +915,29 @@ Public Class Form1
 
 
     Public Sub InitFindingsTable()
-        tlpFindings.SuspendLayout()
 
-        ' Tight overall layout
+        tlpFindings.SuspendLayout()
+        tlpFindings.Controls.Clear()
+        tlpFindings.RowStyles.Clear()
+        tlpFindings.RowCount = 0
+        tlpFindings.ColumnStyles.Clear()
+        tlpFindings.ColumnCount = 0
+
         tlpFindings.GrowStyle = TableLayoutPanelGrowStyle.AddRows
         tlpFindings.AutoSize = True
         tlpFindings.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpFindings.Dock = DockStyle.Top
-        tlpFindings.Padding = New Padding(0)          ' minimal padding
+        tlpFindings.Padding = New Padding(0)
         tlpFindings.Margin = New Padding(0)
         tlpFindings.CellBorderStyle = TableLayoutPanelCellBorderStyle.None
 
-        ' Columns: text (percent) + timestamp (absolute)
         tlpFindings.ColumnCount = 2
-        tlpFindings.ColumnStyles.Clear()
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 70.0F))             ' text
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 140.0F)) ' timestamp
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 70.0F))
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 140.0F))
 
-        tlpFindings.RowCount = 0
-        tlpFindings.RowStyles.Clear()
-
-        ' Optional: header row
         AddHeaderRow()
-
         tlpFindings.ResumeLayout()
+
     End Sub
 
     Private Sub AddHeaderRow()
@@ -1065,6 +1005,7 @@ Public Class Form1
     Private Sub InputBox_KeyDown(sender As Object, e As KeyEventArgs)
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
             e.SuppressKeyPress = True
+            e.Handled = True
             btnFindings.PerformClick()
         End If
     End Sub
@@ -1191,11 +1132,6 @@ Public Class Form1
         AddHandler aiB_ETA.Leave, Sub(s, e) NormalizeDateTextbox(aiB_ETA)
 
 
-
-
-
-
-
         tlpActionItemsB.Controls.Add(aiB_Team, 0, r)
         tlpActionItemsB.Controls.Add(aiB_ActionPlan, 1, r)
         tlpActionItemsB.Controls.Add(aiB_TimeStarted, 2, r)
@@ -1224,6 +1160,7 @@ Public Class Form1
     Private Sub AI_B_SubmitOnEnter(sender As Object, e As KeyEventArgs)
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
             e.SuppressKeyPress = True
+            e.Handled = True
             btnAddActionItem.PerformClick()
         End If
     End Sub
@@ -1252,17 +1189,6 @@ Public Class Form1
             tb.Focus()
             Return False
         End If
-
-        ' Optional: lightweight date/time validation for Time Started and ETA
-        'If fieldName = "Time Started" OrElse fieldName = "ETA" Then
-        'Dim parsed As DateTime
-        'If Not DateTime.TryParse(tb.Text, parsed) Then
-        'MessageBox.Show($"'{fieldName}' must be a valid date/time (e.g., 2026/02/12 03:45 PM).", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-        'tb.Focus()
-        'tb.SelectAll()
-        'Return False
-        'End If
-        'End If
 
         Return True
     End Function
@@ -1321,22 +1247,6 @@ Public Class Form1
 
     ' ---- Initialization guard ----
     Private te2_IsInitialized As Boolean = False
-
-    ' =========================
-    ' A) Initialize on load
-    ' =========================
-    'Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-    ' This ensures headers + the FIRST input row are created immediately.
-
-    'End Sub
-
-    ' =========================
-    ' (Alternative) B) Initialize in constructor:
-    ' Public Sub New()
-    '     InitializeComponent()
-    '     EnsureInitialized_TE2()
-    ' End Sub
-    ' =========================
 
     ' Public: safe to call multiple times (won’t double-init)
     Public Sub EnsureInitialized_TE2()
@@ -1555,7 +1465,7 @@ Public Class Form1
         Dim curTimePST As Date = TimeZoneInfo.ConvertTime(curDate, pst)
         Dim curTimeMNL As Date = TimeZoneInfo.ConvertTime(curDate, mnl)
 
-        currentTsLabel.Text = curTimeMST.ToString("yyyy/MM/dd HH:mm:ss tt") ' or "yyyy-MM-dd HH:mm"
+        currentTsLabel.Text = curTimeMST.ToString("yyyy/MM/dd hh:mm:ss tt") ' or "yyyy-MM-dd HH:mm"
 
         ' Clear references to the completed row
         currentInputBox = Nothing
@@ -1563,11 +1473,6 @@ Public Class Form1
 
         tlpFindings.ResumeLayout()
     End Sub
-
-
-
-
-
 
 
 
@@ -1637,11 +1542,6 @@ Public Class Form1
     Private Sub tbStartTime_Leave(sender As Object, e As EventArgs) Handles tbStartTime.Leave
         ValidateAndStartIssueTimer()
     End Sub
-
-    ' (Optional) If you want to validate on every text change, uncomment:
-    'Private Sub tbStartTime_TextChanged(sender As Object, e As EventArgs) Handles tbStartTime.TextChanged
-    '    ValidateAndStartIssueTimer()
-    'End Sub
 
     ' Central validation method: parses tbStartTime, starts/stops the timer accordingly
     Public Sub ValidateAndStartIssueTimer()
@@ -1735,24 +1635,6 @@ Public Class Form1
     End Sub
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     Private Sub ResetTable(tlp As TableLayoutPanel)
         tlp.SuspendLayout()
         ' Dispose controls to avoid leaks
@@ -1766,18 +1648,12 @@ Public Class Form1
     End Sub
 
     Private Sub ResetToInitialState()
-        ' 1) Stop timers and reset stopwatch
-        Try
-            Timer1.Enabled = False
-            tmrIssueDuration.Stop()
-        Catch
-        End Try
-        Try
-            sw.Reset()
-        Catch
-        End Try
 
-        ' 2) Clear primary text fields
+        Try : Timer1.Enabled = False : Catch : End Try
+        Try : tmrIssueDuration.Stop() : Catch : End Try
+        Try : sw.Reset() : Catch : End Try
+
+        ' 2) Clear primary fields
         tbINC.Clear()
         tbDesc.Clear()
         rtbBusinessImpact.Clear()
@@ -1787,66 +1663,61 @@ Public Class Form1
         tbTechLead.Clear()
         tbStartTime.Clear()
 
-        ' Reset duration labels
+        ' 3) Reset labels & toggles
         lblIssueDurationTimer.Text = "No Valid Start Time"
         lblCCEngagementDurationTimer.Text = "00:00:00"
 
-        ' 3) Reset toggle visuals back to initial intent
-        ' Adjust these to whatever your "initial execution" looked like in the designer.
         showingImage1 = True
         showingImage2 = True
 
-        ' Priority defaults
         pbPrio.Image = My.Resources.icon_P2
         btnPrio.Text = "Raise to P1"
         lblPrio.Text = "Priority"
 
-        ' MI state defaults
         picboxMIState.Image = My.Resources.Non_MI
         btnPromoted.Text = "Promoted"
 
-        ' 4) Clear dynamic tables and re-initialize like first load
+        ' 4) Rebuild dynamic sections in a consistent way
+        InitializeAllSections()
 
-        ' --- Findings ---
-        ResetTable(tlpFindings)
-        InitFindingsTable()   ' adds header
-        AddInputRow()         ' adds the first editable row
-        currentInputBox = Nothing
-        currentTsLabel = Nothing
-
-        ' --- Action Items B ---
-        ResetTable(tlpActionItemsB)
-        InitActionItemsTable_B()    ' adds header
-        AddInputRow_ActionItems_B() ' adds the first editable row
-        aiB_Team = Nothing
-        aiB_ActionPlan = Nothing
-        aiB_TimeStarted = Nothing
-        aiB_ETA = Nothing
-        aiB_StatusReason = Nothing
-
-        ' --- Team Engaged (TE2) ---
-        ResetTable(tlpTeamEngaged)
-        ' EnsureInitialized_TE2() guards against double init, but we want a hard re-init
-        te2_IsInitialized = False
-        InitTeamEngagedTable_TE2()  ' adds header
-        AddInputRow_TeamEngaged_TE2()
-        te2_TeamTB = Nothing
-        te2_TimeTB = Nothing
-
-        ' 5) Reset scroll position (optional)
+        ' 5) Reset scrolls (optional / cosmetic)
         pnlFindings.AutoScrollPosition = New Point(0, 0)
         pnlActionItemsB.AutoScrollPosition = New Point(0, 0)
         pnlTeamEngaged.AutoScrollPosition = New Point(0, 0)
 
         ' 6) Re-validate timers/state like on load
         UpdateElapsedLabel(TimeSpan.Zero)
-        ValidateAndStartIssueTimer() ' will show "No Valid Start Time" until tbStartTime is set
+        ValidateAndStartIssueTimer()
 
-        ' 7) Restart UI tick + stopwatch if you want the running clock again
+        ' 7) Restart UI tick + stopwatch
         Timer1.Interval = 100
         Timer1.Enabled = True
-
         sw.Start()
+
+    End Sub
+
+
+    Private Sub InitializeAllSections()
+        ' Findings
+        ResetTable(tlpFindings)
+        InitFindingsTable()
+        AddInputRow()  ' wires Enter -> btnFindings
+
+        ' Action Items B
+        ResetTable(tlpActionItemsB)
+        InitActionItemsTable_B()
+        AddInputRow_ActionItems_B() ' wires Enter -> btnAddActionItem
+
+        ' Team Engaged
+        ResetTable(tlpTeamEngaged)
+        te2_IsInitialized = False   ' force hard re-init
+        EnsureInitialized_TE2()
+
+        ' Focus the first new input so Enter works immediately
+        If currentInputBox IsNot Nothing Then
+            pnlFindings.ScrollControlIntoView(currentInputBox)
+            currentInputBox.Focus()
+        End If
     End Sub
 
     Private Sub btnClear_Click(sender As Object, e As EventArgs) Handles btnClear.Click
@@ -1855,17 +1726,6 @@ Public Class Form1
 
         ResetToInitialState()
     End Sub
-
-
-
-
-
-
-
-
-
-
-
 
 
 
