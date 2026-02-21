@@ -23,6 +23,7 @@ Partial Class Form1
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         components = New ComponentModel.Container()
+        Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Form1))
         tlpMain = New TableLayoutPanel()
         tlpInner = New TableLayoutPanel()
         TableLayoutPanel5 = New TableLayoutPanel()
@@ -105,15 +106,15 @@ Partial Class Form1
         tlpMain.Location = New Point(0, 0)
         tlpMain.Name = "tlpMain"
         tlpMain.RowCount = 1
-        tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
         tlpMain.Size = New Size(1250, 741)
         tlpMain.TabIndex = 1
         ' 
         ' tlpInner
         ' 
         tlpInner.ColumnCount = 2
-        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         tlpInner.Controls.Add(TableLayoutPanel5, 1, 1)
         tlpInner.Controls.Add(TableLayoutPanel1, 0, 0)
         tlpInner.Controls.Add(TableLayoutPanel2, 0, 1)
@@ -122,8 +123,8 @@ Partial Class Form1
         tlpInner.Location = New Point(3, 3)
         tlpInner.Name = "tlpInner"
         tlpInner.RowCount = 2
-        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 75.0F))
+        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 75F))
         tlpInner.Size = New Size(1244, 735)
         tlpInner.TabIndex = 0
         ' 
@@ -131,15 +132,15 @@ Partial Class Form1
         ' 
         TableLayoutPanel5.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel5.ColumnCount = 1
-        TableLayoutPanel5.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel5.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel5.Controls.Add(TableLayoutPanel8, 0, 0)
         TableLayoutPanel5.Controls.Add(TableLayoutPanel9, 0, 1)
         TableLayoutPanel5.Dock = DockStyle.Fill
         TableLayoutPanel5.Location = New Point(625, 186)
         TableLayoutPanel5.Name = "TableLayoutPanel5"
         TableLayoutPanel5.RowCount = 2
-        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Absolute, 40.0F))
+        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Absolute, 40F))
         TableLayoutPanel5.Size = New Size(616, 546)
         TableLayoutPanel5.TabIndex = 3
         ' 
@@ -147,15 +148,15 @@ Partial Class Form1
         ' 
         TableLayoutPanel8.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel8.ColumnCount = 1
-        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel8.Controls.Add(pnlActionItemsB, 0, 0)
         TableLayoutPanel8.Controls.Add(TableLayoutPanel10, 0, 1)
         TableLayoutPanel8.Dock = DockStyle.Fill
         TableLayoutPanel8.Location = New Point(4, 4)
         TableLayoutPanel8.Name = "TableLayoutPanel8"
         TableLayoutPanel8.RowCount = 2
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
         TableLayoutPanel8.Size = New Size(608, 497)
         TableLayoutPanel8.TabIndex = 0
         ' 
@@ -174,16 +175,16 @@ Partial Class Form1
         tlpActionItemsB.AutoSize = True
         tlpActionItemsB.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpActionItemsB.ColumnCount = 5
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 148.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 116.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 89.0F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 148F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 116F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 89F))
         tlpActionItemsB.Dock = DockStyle.Top
         tlpActionItemsB.Location = New Point(0, 0)
         tlpActionItemsB.Name = "tlpActionItemsB"
         tlpActionItemsB.RowCount = 1
-        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
         tlpActionItemsB.Size = New Size(600, 0)
         tlpActionItemsB.TabIndex = 0
         ' 
@@ -191,14 +192,14 @@ Partial Class Form1
         ' 
         TableLayoutPanel10.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel10.ColumnCount = 2
-        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 60.0F))
-        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 40.0F))
+        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 60F))
+        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 40F))
         TableLayoutPanel10.Controls.Add(pnlTeamEngaged, 0, 0)
         TableLayoutPanel10.Dock = DockStyle.Fill
         TableLayoutPanel10.Location = New Point(4, 252)
         TableLayoutPanel10.Name = "TableLayoutPanel10"
         TableLayoutPanel10.RowCount = 1
-        TableLayoutPanel10.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel10.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
         TableLayoutPanel10.Size = New Size(600, 241)
         TableLayoutPanel10.TabIndex = 20
         ' 
@@ -217,23 +218,23 @@ Partial Class Form1
         tlpTeamEngaged.AutoSize = True
         tlpTeamEngaged.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpTeamEngaged.ColumnCount = 2
-        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         tlpTeamEngaged.Dock = DockStyle.Top
         tlpTeamEngaged.Location = New Point(0, 0)
         tlpTeamEngaged.Name = "tlpTeamEngaged"
         tlpTeamEngaged.RowCount = 1
-        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
         tlpTeamEngaged.Size = New Size(352, 0)
         tlpTeamEngaged.TabIndex = 0
         ' 
         ' TableLayoutPanel9
         ' 
         TableLayoutPanel9.ColumnCount = 4
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.Controls.Add(btnExport, 1, 0)
         TableLayoutPanel9.Controls.Add(btnOpen, 0, 0)
         TableLayoutPanel9.Controls.Add(btnAddActionItem, 3, 0)
@@ -242,7 +243,7 @@ Partial Class Form1
         TableLayoutPanel9.Location = New Point(4, 508)
         TableLayoutPanel9.Name = "TableLayoutPanel9"
         TableLayoutPanel9.RowCount = 1
-        TableLayoutPanel9.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel9.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
         TableLayoutPanel9.Size = New Size(608, 34)
         TableLayoutPanel9.TabIndex = 1
         ' 
@@ -306,8 +307,8 @@ Partial Class Form1
         ' 
         picboxPrio.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         picboxPrio.ColumnCount = 2
-        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         picboxPrio.Controls.Add(lblMIState, 1, 0)
         picboxPrio.Controls.Add(lblPrio, 0, 0)
         picboxPrio.Controls.Add(pbPrio, 0, 1)
@@ -316,8 +317,8 @@ Partial Class Form1
         picboxPrio.Location = New Point(342, 4)
         picboxPrio.Name = "picboxPrio"
         picboxPrio.RowCount = 2
-        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 75.0F))
+        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 75F))
         picboxPrio.Size = New Size(270, 169)
         picboxPrio.TabIndex = 0
         ' 
@@ -367,7 +368,7 @@ Partial Class Form1
         ' 
         TableLayoutPanel7.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel7.ColumnCount = 1
-        TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel7.Controls.Add(tbStartTime, 0, 3)
         TableLayoutPanel7.Controls.Add(lblStartTime, 0, 2)
         TableLayoutPanel7.Controls.Add(tbDesc, 0, 1)
@@ -376,10 +377,10 @@ Partial Class Form1
         TableLayoutPanel7.Location = New Point(4, 4)
         TableLayoutPanel7.Name = "TableLayoutPanel7"
         TableLayoutPanel7.RowCount = 4
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 40.0F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 40F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
         TableLayoutPanel7.Size = New Size(331, 169)
         TableLayoutPanel7.TabIndex = 1
         ' 
@@ -424,15 +425,15 @@ Partial Class Form1
         ' 
         TableLayoutPanel2.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel2.ColumnCount = 1
-        TableLayoutPanel2.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel2.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel2.Controls.Add(TableLayoutPanel3, 0, 0)
         TableLayoutPanel2.Controls.Add(TableLayoutPanel6, 0, 1)
         TableLayoutPanel2.Dock = DockStyle.Fill
         TableLayoutPanel2.Location = New Point(3, 186)
         TableLayoutPanel2.Name = "TableLayoutPanel2"
         TableLayoutPanel2.RowCount = 2
-        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Absolute, 40.0F))
+        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Absolute, 40F))
         TableLayoutPanel2.Size = New Size(616, 546)
         TableLayoutPanel2.TabIndex = 1
         ' 
@@ -440,8 +441,8 @@ Partial Class Form1
         ' 
         TableLayoutPanel3.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel3.ColumnCount = 2
-        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 80.0F))
+        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 80F))
         TableLayoutPanel3.Controls.Add(lblBusinessImpact, 0, 0)
         TableLayoutPanel3.Controls.Add(lblFindings, 0, 1)
         TableLayoutPanel3.Controls.Add(pnlFindings, 1, 1)
@@ -450,8 +451,8 @@ Partial Class Form1
         TableLayoutPanel3.Location = New Point(4, 4)
         TableLayoutPanel3.Name = "TableLayoutPanel3"
         TableLayoutPanel3.RowCount = 2
-        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 80.0F))
+        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 80F))
         TableLayoutPanel3.Size = New Size(608, 497)
         TableLayoutPanel3.TabIndex = 0
         ' 
@@ -489,18 +490,19 @@ Partial Class Form1
         ' 
         tlpFindings.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpFindings.ColumnCount = 2
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 160.0F))
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 160F))
         tlpFindings.Dock = DockStyle.Top
         tlpFindings.Location = New Point(0, 0)
         tlpFindings.Name = "tlpFindings"
         tlpFindings.RowCount = 1
-        tlpFindings.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpFindings.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
         tlpFindings.Size = New Size(478, 31)
         tlpFindings.TabIndex = 0
         ' 
         ' rtbBusinessImpact
         ' 
+        rtbBusinessImpact.Dock = DockStyle.Fill
         rtbBusinessImpact.Location = New Point(126, 4)
         rtbBusinessImpact.Name = "rtbBusinessImpact"
         rtbBusinessImpact.Size = New Size(478, 92)
@@ -510,11 +512,11 @@ Partial Class Form1
         ' TableLayoutPanel6
         ' 
         TableLayoutPanel6.ColumnCount = 5
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
         TableLayoutPanel6.Controls.Add(btnClear, 0, 0)
         TableLayoutPanel6.Controls.Add(btnFindings, 4, 0)
         TableLayoutPanel6.Controls.Add(btnBusinessImpact, 3, 0)
@@ -524,7 +526,7 @@ Partial Class Form1
         TableLayoutPanel6.Location = New Point(4, 508)
         TableLayoutPanel6.Name = "TableLayoutPanel6"
         TableLayoutPanel6.RowCount = 1
-        TableLayoutPanel6.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel6.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
         TableLayoutPanel6.Size = New Size(608, 34)
         TableLayoutPanel6.TabIndex = 1
         ' 
@@ -582,9 +584,9 @@ Partial Class Form1
         ' 
         TableLayoutPanel4.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel4.ColumnCount = 3
-        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         TableLayoutPanel4.Controls.Add(lblCCEngagementDurationTimer, 2, 3)
         TableLayoutPanel4.Controls.Add(lblIssueDurationTimer, 2, 1)
         TableLayoutPanel4.Controls.Add(lblIssueDuration, 2, 0)
@@ -601,11 +603,11 @@ Partial Class Form1
         TableLayoutPanel4.Location = New Point(625, 3)
         TableLayoutPanel4.Name = "TableLayoutPanel4"
         TableLayoutPanel4.RowCount = 4
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Absolute, 20.0F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Absolute, 20F))
         TableLayoutPanel4.Size = New Size(616, 177)
         TableLayoutPanel4.TabIndex = 2
         ' 
@@ -730,10 +732,11 @@ Partial Class Form1
         ' 
         ' Form1
         ' 
-        AutoScaleDimensions = New SizeF(7.0F, 15.0F)
+        AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         ClientSize = New Size(1250, 741)
         Controls.Add(tlpMain)
+        Icon = CType(resources.GetObject("$this.Icon"), Icon)
         Name = "Form1"
         Text = "LiveView Console"
         tlpMain.ResumeLayout(False)
