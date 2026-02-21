@@ -460,9 +460,10 @@ Partial Class Form1
         ' 
         lblBusinessImpact.Anchor = AnchorStyles.None
         lblBusinessImpact.AutoSize = True
-        lblBusinessImpact.Location = New Point(14, 42)
+        lblBusinessImpact.Font = New Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblBusinessImpact.Location = New Point(10, 41)
         lblBusinessImpact.Name = "lblBusinessImpact"
-        lblBusinessImpact.Size = New Size(95, 15)
+        lblBusinessImpact.Size = New Size(103, 17)
         lblBusinessImpact.TabIndex = 17
         lblBusinessImpact.Text = "Business Impact:"
         ' 
@@ -470,9 +471,10 @@ Partial Class Form1
         ' 
         lblFindings.Anchor = AnchorStyles.None
         lblFindings.AutoSize = True
-        lblFindings.Location = New Point(13, 290)
+        lblFindings.Font = New Font("Segoe UI Light", 9.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblFindings.Location = New Point(11, 289)
         lblFindings.Name = "lblFindings"
-        lblFindings.Size = New Size(97, 15)
+        lblFindings.Size = New Size(101, 17)
         lblFindings.TabIndex = 18
         lblFindings.Text = "Findings / Notes:"
         ' 

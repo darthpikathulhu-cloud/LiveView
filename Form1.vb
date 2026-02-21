@@ -739,12 +739,27 @@ Public Class Form1
         ValidateAndStartIssueTimer()
         UpdateElapsedLabel(TimeSpan.Zero)
 
+        lblPrio.Tag = "header"
+        lblMIState.Tag = "header"
+        lblStartTime.Tag = "header"
+        lblCommander.Tag = "header"
+        lblCommsLead.Tag = "header"
+        lblLogisticsLead.Tag = "header"
+        lblTechnicalLead.Tag = "header"
+        lblIssueDuration.Tag = "header"
+        lblCCEngagementDuration.Tag = "header"
+
+        lblBusinessImpact.Tag = "header_2"
+        lblFindings.Tag = "header_2"
+
+
+
         Timer1.Interval = 100
         Timer1.Enabled = True
         sw.Start()
 
 
-        ApplyLabelStyles(11, True)  ' global normal labels
+        ApplyLabelStyles(10, False)  ' global normal labels
         StyleHeaderLabels()          ' optional for header labels
 
 
@@ -786,6 +801,8 @@ Public Class Form1
         For Each lbl As Label In GetAllLabels(Me)
             If CStr(lbl.Tag) = "header" Then
                 lbl.Font = New Font(lbl.Font.FontFamily, 10, FontStyle.Bold)
+            ElseIf CStr(lbl.Tag) = "header_2" Then
+                lbl.Font = New Font(lbl.Font.FontFamily, 14, FontStyle.Bold)
             End If
         Next
     End Sub
@@ -944,13 +961,15 @@ Public Class Form1
         Dim hdrFinding As New Label() With {
             .Text = "Findings/Notes",
             .AutoSize = True,
-            .Margin = New Padding(MARGIN_ALL, 0, MARGIN_ALL, MARGIN_ALL)
+            .Margin = New Padding(MARGIN_ALL, 0, MARGIN_ALL, MARGIN_ALL),
+            .Tag = "header"
         }
 
         Dim hdrTime As New Label() With {
             .Text = "Time Stamp (MST)",
             .AutoSize = True,
-            .Margin = New Padding(MARGIN_ALL, 0, MARGIN_ALL, MARGIN_ALL)
+            .Margin = New Padding(MARGIN_ALL, 0, MARGIN_ALL, MARGIN_ALL),
+            .Tag = "header"
         }
 
         Dim r As Integer = tlpFindings.RowCount
@@ -984,7 +1003,8 @@ Public Class Form1
             .Text = "—",
             .AutoSize = True,
             .TextAlign = ContentAlignment.MiddleRight,
-            .Margin = New Padding(0, MARGIN_ALL + 2, MARGIN_ALL, MARGIN_ALL)
+            .Margin = New Padding(0, MARGIN_ALL + 2, MARGIN_ALL, MARGIN_ALL),
+            .Font = New Font("Segoe UI", 10.0F, FontStyle.Regular)
         }
 
         tlpFindings.Controls.Add(tb, 0, r)
@@ -1065,7 +1085,8 @@ Public Class Form1
                 .Text = headers(c),
                 .AutoSize = True,
                 .Font = New Font(Me.Font, FontStyle.Bold),
-                .Margin = New Padding(AI_B_MARGIN, 0, AI_B_MARGIN, AI_B_MARGIN)
+                .Margin = New Padding(AI_B_MARGIN, 0, AI_B_MARGIN, AI_B_MARGIN),
+                .Tag = "header"
             }
             tlpActionItemsB.Controls.Add(hdr, c, r)
         Next
@@ -1292,13 +1313,15 @@ Public Class Form1
             .Text = "Team",
             .AutoSize = True,
             .Font = New Font(Me.Font, FontStyle.Bold),
-            .Margin = New Padding(TE2_MARGIN, 0, TE2_MARGIN, TE2_MARGIN)
+            .Margin = New Padding(TE2_MARGIN, 0, TE2_MARGIN, TE2_MARGIN),
+            .Tag = "header"
         }
         Dim hdrTime As New Label() With {
             .Text = "Time Engaged",
             .AutoSize = True,
             .Font = New Font(Me.Font, FontStyle.Bold),
-            .Margin = New Padding(TE2_MARGIN, 0, TE2_MARGIN, TE2_MARGIN)
+            .Margin = New Padding(TE2_MARGIN, 0, TE2_MARGIN, TE2_MARGIN),
+            .Tag = "header"
         }
 
         tlpTeamEngaged.Controls.Add(hdrTeam, 0, r)
@@ -1679,6 +1702,11 @@ Public Class Form1
 
         ' 4) Rebuild dynamic sections in a consistent way
         InitializeAllSections()
+
+
+        ApplyLabelStyles(10, False)      ' or (recommended) ApplyLabelStyles(10, False)
+        StyleHeaderLabels()
+
 
         ' 5) Reset scrolls (optional / cosmetic)
         pnlFindings.AutoScrollPosition = New Point(0, 0)
