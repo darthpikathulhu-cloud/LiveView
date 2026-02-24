@@ -156,6 +156,55 @@ Module ExportImport
                                     {"Team", "Time Engaged"},
                                     teams)
 
+                ' -------- CHANGE SCRUB SHEET --------
+                If f._changeScrubRows IsNot Nothing AndAlso f._changeScrubRows.Count > 0 Then
+
+                    Dim wsChange = wb.Worksheets.Add("Change Scrub")
+
+                    ' Headers (11 base columns + Selected)
+                    wsChange.Cell(1, 1).Value = "Number"
+                    wsChange.Cell(1, 2).Value = "Short Description"
+                    wsChange.Cell(1, 3).Value = "Approval"
+                    wsChange.Cell(1, 4).Value = "Type"
+                    wsChange.Cell(1, 5).Value = "State"
+                    wsChange.Cell(1, 6).Value = "Planned Start"
+                    wsChange.Cell(1, 7).Value = "Planned End"
+                    wsChange.Cell(1, 8).Value = "Assigned To"
+                    wsChange.Cell(1, 9).Value = "Phase State"
+                    wsChange.Cell(1, 10).Value = "Affected CIs"
+                    wsChange.Cell(1, 11).Value = "Impacted Services"
+                    wsChange.Cell(1, 12).Value = "Selected"
+
+                    ' Bold headers
+                    wsChange.Range(1, 1, 1, 12).Style.Font.Bold = True
+
+                    ' Fill rows
+                    Dim r As Integer = 2
+                    For Each row In f._changeScrubRows
+
+                        wsChange.Cell(r, 1).Value = row.Number
+                        wsChange.Cell(r, 2).Value = row.ShortDescription
+                        wsChange.Cell(r, 3).Value = row.Approval
+                        wsChange.Cell(r, 4).Value = row.Type
+                        wsChange.Cell(r, 5).Value = row.State
+                        wsChange.Cell(r, 6).Value = row.PlannedStart
+                        wsChange.Cell(r, 7).Value = row.PlannedEnd
+                        wsChange.Cell(r, 8).Value = row.AssignedTo
+                        wsChange.Cell(r, 9).Value = row.PhaseState
+                        wsChange.Cell(r, 10).Value = row.AffectedCIs
+                        wsChange.Cell(r, 11).Value = row.ImpactedServices
+                        wsChange.Cell(r, 12).Value = row.Selected
+
+                        r += 1
+                    Next
+
+                    wsChange.Columns().AdjustToContents()
+                End If
+
+
+
+
+
                 wb.SaveAs(filePath)
             End Using
 
@@ -236,6 +285,47 @@ Module ExportImport
                 Dim teams = ReadSheet_CXL(wsTeams, hasHeader:=True)
                 ApplyTeamEngagedToForm(f, teams)
             End If
+
+            ' -------- CHANGE SCRUB IMPORT --------
+            Dim wsChange = wb.Worksheets.FirstOrDefault(Function(s) s.Name = "Change Scrub")
+            If wsChange IsNot Nothing Then
+                Dim used = wsChange.RangeUsed()
+                If used IsNot Nothing Then
+                    Dim rowCount = used.RowCount()
+                    Dim res As New List(Of Form1.ChangeScrubRow)
+
+                    For r As Integer = 2 To rowCount
+                        Dim cs As New Form1.ChangeScrubRow With {
+                            .Number = wsChange.Cell(r, 1).GetFormattedString(),
+                            .ShortDescription = wsChange.Cell(r, 2).GetFormattedString(),
+                            .Approval = wsChange.Cell(r, 3).GetFormattedString(),
+                            .Type = wsChange.Cell(r, 4).GetFormattedString(),
+                            .State = wsChange.Cell(r, 5).GetFormattedString(),
+                            .PlannedStart = wsChange.Cell(r, 6).GetFormattedString(),
+                            .PlannedEnd = wsChange.Cell(r, 7).GetFormattedString(),
+                            .AssignedTo = wsChange.Cell(r, 8).GetFormattedString(),
+                            .PhaseState = wsChange.Cell(r, 9).GetFormattedString(),
+                            .AffectedCIs = wsChange.Cell(r, 10).GetFormattedString(),
+                            .ImpactedServices = wsChange.Cell(r, 11).GetFormattedString()
+                        }
+
+
+                        ' --- fix Selected parsing (pick A or B) ---
+                        Dim parsed As Boolean = False
+                        Boolean.TryParse(wsChange.Cell(r, 12).GetFormattedString(), parsed)
+                        cs.Selected = parsed
+                        ' ------------------------------------------
+
+
+                        res.Add(cs)
+                    Next
+
+                    f._changeScrubRows = res
+                End If
+            End If
+
+
+
         End Using
     End Sub
 
@@ -1448,6 +1538,446 @@ Public Class Form1
 
 
 
+
+    ' == Change Scrub Section == '
+
+    ' --------- CHANGE SCRUB: DATA MODEL + STATE ---------
+
+    ' Model representing one row in the Change Scrub table
+    Public Class ChangeScrubRow
+        Public Property Number As String
+        Public Property ShortDescription As String
+        Public Property Approval As String
+        Public Property Type As String
+        Public Property State As String
+        Public Property PlannedStart As String
+        Public Property PlannedEnd As String
+        Public Property AssignedTo As String
+        Public Property PhaseState As String
+        Public Property AffectedCIs As String
+        Public Property ImpactedServices As String
+        ' Extra column (checkbox)
+        Public Property Selected As Boolean = False
+    End Class
+
+    ' Where we store all rows loaded/saved
+    Public _changeScrubRows As New List(Of ChangeScrubRow)()
+
+    ' Where we keep the subset the user checked in the Edit popup
+    Public _changeScrubSelected As New List(Of ChangeScrubRow)()
+
+    ' File used to persist data locally (under your SHARE_ROOT)
+    Private ReadOnly CHANGE_SCRUB_FILE As String =
+    IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "LiveView2", "ChangeScrub_Data.csv")
+
+
+
+    ' Fixed header order (11 base columns + "Include" checkbox shown last)
+    Private Shared ReadOnly CHANGE_HEADERS As String() = {
+    "Number", "Short Description", "Approval", "Type", "State",
+    "Planned Start", "Planned End", "Assigned To", "Phase State",
+    "Affected CIs", "Impacted Services"
+}
+
+
+    ' ---- CSV helpers (local to Form1) ----
+    Private Function CsvCellLocal(s As String) As String
+        If s Is Nothing Then s = ""
+        s = s.Replace("""", """""")
+        If s.Contains(",") OrElse s.Contains("""") OrElse s.Contains(vbCr) OrElse s.Contains(vbLf) Then
+            Return $"""{s}"""
+        End If
+        Return s
+    End Function
+
+    Private Sub SaveChangeScrubToDisk(rows As IEnumerable(Of ChangeScrubRow))
+        Directory.CreateDirectory(Path.GetDirectoryName(CHANGE_SCRUB_FILE))
+        Using sw As New StreamWriter(CHANGE_SCRUB_FILE, False, System.Text.Encoding.UTF8)
+            ' header line: 11 columns + Selected
+            Dim header = String.Join(",", CHANGE_HEADERS.Select(AddressOf CsvCellLocal).Concat({CsvCellLocal("Selected")}))
+            sw.WriteLine(header)
+            For Each r In rows
+                Dim cells = New String() {
+                r.Number, r.ShortDescription, r.Approval, r.Type, r.State,
+                r.PlannedStart, r.PlannedEnd, r.AssignedTo, r.PhaseState,
+                r.AffectedCIs, r.ImpactedServices,
+                If(r.Selected, "true", "false")
+            }
+                sw.WriteLine(String.Join(",", cells.Select(AddressOf CsvCellLocal)))
+            Next
+        End Using
+    End Sub
+
+    Private Function LoadChangeScrubFromDisk() As List(Of ChangeScrubRow)
+        Dim list As New List(Of ChangeScrubRow)
+        If Not File.Exists(CHANGE_SCRUB_FILE) Then Return list
+
+        Dim first As Boolean = True
+        For Each line In File.ReadAllLines(CHANGE_SCRUB_FILE, System.Text.Encoding.UTF8)
+            If first Then
+                first = False : Continue For
+            End If
+            If String.IsNullOrWhiteSpace(line) Then Continue For
+
+            ' simple CSV split with quotes support
+            Dim parts As List(Of String) = ParseCsvLine(line)
+            ' Expect 12 fields (11 data + selected)
+            If parts.Count < 12 Then Continue For
+
+            list.Add(New ChangeScrubRow With {
+            .Number = parts(0),
+            .ShortDescription = parts(1),
+            .Approval = parts(2),
+            .Type = parts(3),
+            .State = parts(4),
+            .PlannedStart = parts(5),
+            .PlannedEnd = parts(6),
+            .AssignedTo = parts(7),
+            .PhaseState = parts(8),
+            .AffectedCIs = parts(9),
+            .ImpactedServices = parts(10),
+            .Selected = parts(11).Trim().ToLowerInvariant() = "true"
+        })
+        Next
+
+        Return list
+    End Function
+
+    ' Very small CSV parser that respects quotes and commas
+    Private Function ParseCsvLine(line As String) As List(Of String)
+        Dim res As New List(Of String)
+        Dim cur As New System.Text.StringBuilder()
+        Dim inQ As Boolean = False
+
+        For i As Integer = 0 To line.Length - 1
+            Dim ch = line(i)
+            If inQ Then
+                If ch = """"c Then
+                    ' doubled quote -> literal quote
+                    If i + 1 < line.Length AndAlso line(i + 1) = """"c Then
+                        cur.Append(""""c) : i += 1
+                    Else
+                        inQ = False
+                    End If
+                Else
+                    cur.Append(ch)
+                End If
+            Else
+                If ch = ","c Then
+                    res.Add(cur.ToString()) : cur.Clear()
+                ElseIf ch = """"c Then
+                    inQ = True
+                Else
+                    cur.Append(ch)
+                End If
+            End If
+        Next
+        res.Add(cur.ToString())
+        Return res
+    End Function
+
+
+
+
+
+
+    ' Parse pasted block: ignore lines without TABs (those are your vertical headers).
+    ' Accept rows that have at least 11 TAB-separated columns.
+    Private Function ParseChangeScrubFromText(pasted As String) As List(Of ChangeScrubRow)
+        Dim rows As New List(Of ChangeScrubRow)
+        If String.IsNullOrWhiteSpace(pasted) Then Return rows
+
+        Dim lines = pasted.Split({vbCrLf, vbLf, vbCr}, StringSplitOptions.None)
+        For Each ln In lines
+            If String.IsNullOrWhiteSpace(ln) Then Continue For
+            If Not ln.Contains(vbTab) Then Continue For ' skip the 11 vertical header lines
+
+            Dim parts = ln.Split(vbTab).Select(Function(s) s.Trim()).ToArray()
+            If parts.Length < 11 Then Continue For
+
+            rows.Add(New ChangeScrubRow With {
+            .Number = parts(0),
+            .ShortDescription = parts(1),
+            .Approval = parts(2),
+            .Type = parts(3),
+            .State = parts(4),
+            .PlannedStart = parts(5),
+            .PlannedEnd = parts(6),
+            .AssignedTo = parts(7),
+            .PhaseState = parts(8),
+            .AffectedCIs = parts(9),
+            .ImpactedServices = parts(10),
+            .Selected = False ' default unchecked
+        })
+        Next
+
+        Return rows
+    End Function
+
+    ' Build a fixed-columns table in a TLP with a trailing checkbox column.
+    ' If interactive:=True, the checkboxes change the row.Selected live.
+    Private Sub RenderChangeScrubToTable(tlp As TableLayoutPanel,
+                                     rows As IList(Of ChangeScrubRow),
+                                     Optional interactive As Boolean = False)
+        tlp.SuspendLayout()
+        tlp.Controls.Clear()
+        tlp.RowStyles.Clear()
+        tlp.ColumnStyles.Clear()
+
+        tlp.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        tlp.AutoSize = True
+        tlp.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlp.GrowStyle = TableLayoutPanelGrowStyle.AddRows
+        tlp.ColumnCount = CHANGE_HEADERS.Length + 1 ' +1 for Include
+        tlp.RowCount = 0
+
+        ' Column widths (approximate to your screenshot).
+        ' Adjust as desired; the last column is for the checkbox.
+        Dim widths As Single() = {10, 26, 10, 9, 9, 12, 12, 10, 13, 7, 7, 6}
+        For Each w In widths
+            tlp.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, w))
+        Next
+
+        ' Header row
+        tlp.RowCount += 1
+        tlp.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        For c = 0 To CHANGE_HEADERS.Length - 1
+            Dim hdr As New Label() With {
+            .Text = CHANGE_HEADERS(c),
+            .AutoSize = True,
+            .Font = New Font(Me.Font, FontStyle.Bold),
+            .Margin = New Padding(3),
+            .Dock = DockStyle.Fill
+        }
+            tlp.Controls.Add(hdr, c, 0)
+        Next
+        Dim hdrIncl As New Label() With {
+        .Text = "Include",
+        .AutoSize = True,
+        .Font = New Font(Me.Font, FontStyle.Bold),
+        .Margin = New Padding(3),
+        .Dock = DockStyle.Fill
+    }
+        tlp.Controls.Add(hdrIncl, CHANGE_HEADERS.Length, 0)
+
+        ' Data rows
+        For r = 0 To rows.Count - 1
+            Dim row = rows(r)
+            Dim visualRow As Integer = r + 1
+            tlp.RowCount += 1
+            tlp.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+            Dim values As String() = {
+            row.Number, row.ShortDescription, row.Approval, row.Type, row.State,
+            row.PlannedStart, row.PlannedEnd, row.AssignedTo, row.PhaseState,
+            row.AffectedCIs, row.ImpactedServices
+        }
+
+            For c = 0 To values.Length - 1
+                Dim lbl As New Label() With {
+                .Text = values(c),
+                .AutoSize = True,
+                .Margin = New Padding(3),
+                .Dock = DockStyle.Fill
+            }
+                tlp.Controls.Add(lbl, c, visualRow)
+            Next
+
+            Dim chk As New CheckBox() With {
+            .Checked = row.Selected,
+            .AutoSize = True,
+            .Margin = New Padding(6, 3, 3, 3),
+            .Enabled = interactive   ' read-only in Paste popup, interactive in Edit popup
+        }
+            If interactive Then
+                AddHandler chk.CheckedChanged, Sub(sender, e)
+                                                   row.Selected = DirectCast(sender, CheckBox).Checked
+                                               End Sub
+            End If
+
+            tlp.Controls.Add(chk, CHANGE_HEADERS.Length, visualRow)
+        Next
+
+        tlp.ResumeLayout()
+    End Sub
+
+
+
+    ' Opens a dialog where user pastes the raw block, previews, and saves.
+    Private Sub ShowChangeScrubPasteDialog()
+        Using dlg As New Form()
+            dlg.Text = "Paste Change Scrub"
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.FormBorderStyle = FormBorderStyle.Sizable
+            dlg.MinimizeBox = False : dlg.MaximizeBox = True
+            dlg.Size = New Size(1000, 650)
+
+            Dim btnPanel As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Top, .Height = 40, .FlowDirection = FlowDirection.LeftToRight
+        }
+
+            Dim btnPreview As New Button() With {.Text = "Preview", .Width = 100}
+            Dim btnSave As New Button() With {.Text = "Save", .Width = 100}
+            Dim btnCancel As New Button() With {.Text = "Cancel", .Width = 100, .DialogResult = DialogResult.Cancel}
+
+            btnPanel.Controls.AddRange({btnPreview, btnSave, btnCancel})
+
+            Dim txt As New TextBox() With {
+            .Multiline = True, .ScrollBars = ScrollBars.Both,
+            .Dock = DockStyle.Top, .Height = 160, .Font = New Font("Consolas", 10.0F)
+        }
+
+            Dim scrollHost As New Panel() With {.Dock = DockStyle.Fill, .AutoScroll = True}
+            Dim tlp As New TableLayoutPanel() With {.Dock = DockStyle.Top, .AutoSize = True}
+            scrollHost.Controls.Add(tlp)
+
+            dlg.Controls.Add(scrollHost)
+            dlg.Controls.Add(txt)
+            dlg.Controls.Add(btnPanel)
+
+            Dim previewRows As List(Of ChangeScrubRow) = Nothing
+
+            AddHandler btnPreview.Click, Sub(sender, e)
+                                             previewRows = ParseChangeScrubFromText(txt.Text)
+                                             If previewRows.Count = 0 Then
+                                                 MessageBox.Show("No data rows detected. Make sure rows are TAB-separated.",
+                                                             "Preview", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                                 tlp.Controls.Clear()
+                                                 Return
+                                             End If
+                                             ' Render read-only checkboxes (enabled:=False)
+                                             RenderChangeScrubToTable(tlp, previewRows, interactive:=False)
+                                         End Sub
+
+            AddHandler btnSave.Click, Sub(sender, e)
+                                          If previewRows Is Nothing Then
+                                              previewRows = ParseChangeScrubFromText(txt.Text)
+                                          End If
+                                          If previewRows Is Nothing OrElse previewRows.Count = 0 Then
+                                              MessageBox.Show("Nothing to save. Click Preview first or paste valid data.",
+                                                          "Save", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                                              Return
+                                          End If
+                                          ' Default all to unchecked on first save
+                                          For Each r In previewRows
+                                              r.Selected = False
+                                          Next
+                                          _changeScrubRows = previewRows.ToList()
+                                          SaveChangeScrubToDisk(_changeScrubRows)
+                                          dlg.DialogResult = DialogResult.OK
+                                          dlg.Close()
+                                      End Sub
+
+            dlg.AcceptButton = btnPreview
+            dlg.CancelButton = btnCancel
+
+            dlg.ShowDialog(Me)
+        End Using
+    End Sub
+
+
+
+
+
+    ' Opens an edit dialog that loads saved rows; checkboxes are interactive.
+    ' Checked rows are returned and stored in _changeScrubSelected.
+    Private Sub ShowChangeScrubEditDialog()
+        ' Always load the latest from disk
+        '_changeScrubRows = LoadChangeScrubFromDisk()
+
+
+        ' Use whatever is already in memory (imported from Excel or pasted).
+        ' Only fall back to disk if memory is empty.
+        If _changeScrubRows Is Nothing OrElse _changeScrubRows.Count = 0 Then
+            _changeScrubRows = LoadChangeScrubFromDisk()
+        End If
+
+
+        Using dlg As New Form()
+            dlg.Text = "Edit Change Scrub"
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.FormBorderStyle = FormBorderStyle.Sizable
+            dlg.MinimizeBox = False : dlg.MaximizeBox = True
+            dlg.Size = New Size(1100, 700)
+
+            Dim btnPanel As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Top, .Height = 44, .FlowDirection = FlowDirection.LeftToRight
+        }
+
+            Dim btnSave As New Button() With {.Text = "OK", .Width = 100}
+            Dim btnCancel As New Button() With {.Text = "Cancel", .Width = 100, .DialogResult = DialogResult.Cancel}
+            Dim btnSaveToDisk As New Button() With {.Text = "Save To Disk", .Width = 120}
+
+            btnPanel.Controls.AddRange({btnSave, btnSaveToDisk, btnCancel})
+
+            Dim scrollHost As New Panel() With {.Dock = DockStyle.Fill, .AutoScroll = True}
+            Dim tlp As New TableLayoutPanel() With {.Dock = DockStyle.Top, .AutoSize = True}
+            scrollHost.Controls.Add(tlp)
+
+            dlg.Controls.Add(scrollHost)
+            dlg.Controls.Add(btnPanel)
+
+            ' Render with interactive checkboxes
+            RenderChangeScrubToTable(tlp, _changeScrubRows, interactive:=True)
+
+            AddHandler btnSaveToDisk.Click, Sub(sender, e)
+                                                SaveChangeScrubToDisk(_changeScrubRows)
+                                                MessageBox.Show("Saved.", "Change Scrub", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                                            End Sub
+
+            AddHandler btnSave.Click, Sub(sender, e)
+                                          ' Collect selected rows for later use
+                                          _changeScrubSelected = _changeScrubRows.Where(Function(r) r.Selected).ToList()
+                                          dlg.DialogResult = DialogResult.OK
+                                          dlg.Close()
+                                      End Sub
+
+            dlg.AcceptButton = btnSave
+            dlg.CancelButton = btnCancel
+
+            dlg.ShowDialog(Me)
+        End Using
+    End Sub
+
+
+
+
+    ' ADD (Paste -> Preview -> Save)
+    Private Sub btnChangeScrubAdd_Click(sender As Object, e As EventArgs) Handles btnChangeScrubAdd.Click
+        ShowChangeScrubPasteDialog()
+    End Sub
+
+    ' EDIT (Interactive checkboxes -> return selected rows)
+    Private Sub btnChangeScrubEdit_Click(sender As Object, e As EventArgs) Handles btnChangeScrubEdit.Click
+        ShowChangeScrubEditDialog()
+
+        ' Example: after closing, _changeScrubSelected now contains the checked rows
+        ' You can now display them somewhere else:
+        ' RenderChangeScrubSelectionToPanel(_changeScrubSelected)
+    End Sub
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Private Sub btnFindings_Click(sender As Object, e As EventArgs) Handles btnFindings.Click
         If currentInputBox Is Nothing Then Return
 
@@ -1690,6 +2220,28 @@ Public Class Form1
         ' 3) Reset labels & toggles
         lblIssueDurationTimer.Text = "No Valid Start Time"
         lblCCEngagementDurationTimer.Text = "00:00:00"
+
+
+        ' --- Change Scrub reset (memory) ---
+        If _changeScrubRows IsNot Nothing Then _changeScrubRows.Clear()
+        If _changeScrubSelected IsNot Nothing Then _changeScrubSelected.Clear()
+
+
+        ' --- Change Scrub optional disk cleanup ---
+        Try
+            If File.Exists(CHANGE_SCRUB_FILE) Then
+                File.Delete(CHANGE_SCRUB_FILE)
+                ' Optionally delete the parent folder if you created a dedicated one
+                Dim parentDir = Path.GetDirectoryName(CHANGE_SCRUB_FILE)
+                If Directory.Exists(parentDir) AndAlso Directory.GetFiles(parentDir).Length = 0 AndAlso Directory.GetDirectories(parentDir).Length = 0 Then
+                    Directory.Delete(parentDir, recursive:=False)
+                End If
+            End If
+        Catch
+            ' Ignore any IO errors on cleanup
+        End Try
+
+
 
         showingImage1 = True
         showingImage2 = True
