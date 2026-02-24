@@ -9,8 +9,12 @@ Imports System.Security.Cryptography.X509Certificates
 Imports System.Text.RegularExpressions
 Imports System.Threading
 Imports System.Windows.Forms
-Imports Excel = Microsoft.Office.Interop.Excel
+'Imports Excel = Microsoft.Office.Interop.Excel
 Imports WF = System.Windows.Forms
+
+Imports ClosedXML.Excel
+Imports System.Linq
+
 
 
 
@@ -18,9 +22,8 @@ Imports WF = System.Windows.Forms
 Module ExportImport
 
     ' ======== CONFIG: set your shared path here ========
-    'Public Const SHARE_ROOT As String = "C:\Users\rroda03\Safeway, Inc\Safeway, Inc - LiveView Repository"
     Public ReadOnly Property SHARE_ROOT As String =
-    Path.Combine("C:\Users", Environment.UserName, "Safeway, Inc", "Safeway, Inc - LiveView Repository")
+        Path.Combine("C:\Users", Environment.UserName, "Safeway, Inc", "Safeway, Inc - LiveView Repository")
 
     ' Save everything to one XLSX (3 sheets) and return the full path
 
@@ -42,12 +45,12 @@ Module ExportImport
     Public Function SaveFormScreenshotNextToSpreadsheet(targetForm As Form, spreadsheetFilePath As String) As String
         If targetForm Is Nothing Then Throw New ArgumentNullException(NameOf(targetForm))
         If String.IsNullOrWhiteSpace(spreadsheetFilePath) Then _
-        Throw New ArgumentException("Spreadsheet file path cannot be empty.", NameOf(spreadsheetFilePath))
+            Throw New ArgumentException("Spreadsheet file path cannot be empty.", NameOf(spreadsheetFilePath))
 
         Dim pngPath As String = Path.ChangeExtension(spreadsheetFilePath, ".png")
         Dim dir As String = Path.GetDirectoryName(pngPath)
         If String.IsNullOrEmpty(dir) Then _
-        Throw New ArgumentException("Invalid spreadsheet path.", NameOf(spreadsheetFilePath))
+            Throw New ArgumentException("Invalid spreadsheet path.", NameOf(spreadsheetFilePath))
         Directory.CreateDirectory(dir)
 
         ' Make sure our app window is the foreground window so CopyFromScreen captures it (not Excel).
@@ -91,29 +94,20 @@ Module ExportImport
 
 
 
+    ' ===================== CLOSEDXML EXPORT =====================
     Public Function ExportFormToExcel(f As Form1) As String
         Directory.CreateDirectory(SHARE_ROOT)
 
-
         ' Build file name (you can include your INC if you have it)
-
         Dim stamp As String = DateTime.Now.ToString("yyMMdd_HHmm")
-
-
         Dim prioRaw As String = If(f.btnPrio.Text = "Raise to P1", "P2", "P1")
-
         Dim miRaw As String = If(f.btnPromoted.Text = "Promoted", "Non-MI", "MI")
 
         Dim incSafe As String = ToSafeFileSegment(If(f.tbINC.Text, String.Empty), 30)
-
         Dim prioSafe As String = ToSafeFileSegment(prioRaw, 10)
-
         Dim miSafe As String = ToSafeFileSegment(miRaw, 10)
-
         Dim descSafe As String = ToSafeFileSegment(String.Join(" ", f.tbDesc.Text.Split({vbCr, vbLf}, StringSplitOptions.RemoveEmptyEntries)), 50)
-
         Dim userId As String = ToSafeFileSegment(Environment.UserName)
-
         Dim userSafe As String = ToSafeFileSegment(userId, 40)
 
         If String.IsNullOrWhiteSpace(incSafe) Then incSafe = "NO_INC"
@@ -123,19 +117,6 @@ Module ExportImport
         Dim fileName As String = $"{incSafe} - {prioSafe}({miSafe}) - {descSafe} - {stamp}.xlsx"
         Dim filePath As String = IO.Path.Combine(SHARE_ROOT, fileName)
 
-
-        'Dim filePath As String = Path.Combine(SHARE_ROOT, $"INC_{stamp}.xlsx")
-
-
-
-
-        Dim xlApp As Excel.Application = Nothing
-        Dim wb As Excel.Workbook = Nothing
-        Dim wsSummary As Excel.Worksheet = Nothing
-        Dim wsFindings As Excel.Worksheet = Nothing
-        Dim wsActions As Excel.Worksheet = Nothing
-        Dim wsTeams As Excel.Worksheet = Nothing
-
         Try
             ' Collect data from the form
             Dim summary As List(Of (String, String)) = CollectSummary(f)
@@ -143,160 +124,157 @@ Module ExportImport
             Dim actions As List(Of String()) = CollectActionItemsB(f)
             Dim teams As List(Of String()) = CollectTeamEngaged(f)
 
-            ' Create workbook
-            xlApp = New Excel.Application()
-            wb = xlApp.Workbooks.Add()
+            ' Create workbook via ClosedXML
+            Using wb As New XLWorkbook()
 
-            ' Keep only 1 default sheet then add ours
-            For i = wb.Worksheets.Count To 2 Step -1
-                CType(wb.Worksheets(i), Excel.Worksheet).Delete()
-            Next
+                ' Summary sheet
+                Dim wsSummary = wb.Worksheets.Add("Summary")
+                wsSummary.Cell(1, 1).Value = "Key"
+                wsSummary.Cell(1, 2).Value = "Value"
+                wsSummary.Range(1, 1, 1, 2).Style.Font.Bold = True
+                For r = 0 To summary.Count - 1
+                    wsSummary.Cell(r + 2, 1).Value = summary(r).Item1
+                    wsSummary.Cell(r + 2, 2).Value = summary(r).Item2
+                Next
+                AdjustToContentsSafe(wsSummary)
 
-            wsSummary = CType(wb.Worksheets(1), Excel.Worksheet)
-            wsSummary.Name = "Summary"
-            wsFindings = CType(wb.Worksheets.Add(After:=wsSummary), Excel.Worksheet)
-            wsFindings.Name = "Findings"
-            wsActions = CType(wb.Worksheets.Add(After:=wsFindings), Excel.Worksheet)
-            wsActions.Name = "Action Items"
-            wsTeams = CType(wb.Worksheets.Add(After:=wsActions), Excel.Worksheet)
-            wsTeams.Name = "Teams Engaged"
+                ' Findings
+                Dim wsFindings = wb.Worksheets.Add("Findings")
+                WriteWithHeader_CXL(wsFindings,
+                                    {"Finding/Notes", "Time Stamp (MST)"},
+                                    findings)
 
-            ' Write Summary (Key/Value)
-            wsSummary.Cells(1, 1).Value = "Key"
-            wsSummary.Cells(1, 2).Value = "Value"
-            For r = 0 To summary.Count - 1
-                wsSummary.Cells(r + 2, 1).Value = summary(r).Item1
-                wsSummary.Cells(r + 2, 2).Value = summary(r).Item2
-            Next
-            CType(wsSummary.Columns("A:B"), Excel.Range).AutoFit()
+                ' Action Items
+                Dim wsActions = wb.Worksheets.Add("Action Items")
+                WriteWithHeader_CXL(wsActions,
+                                    {"Team", "Action Plan", "Time Started", "ETA", "Status/Reason"},
+                                    actions)
 
-            ' Write Findings
-            WriteWithHeader(wsFindings,
-                            {"Finding/Notes", "Time Stamp (MST)"},
-                            findings)
+                ' Teams Engaged
+                Dim wsTeams = wb.Worksheets.Add("Teams Engaged")
+                WriteWithHeader_CXL(wsTeams,
+                                    {"Team", "Time Engaged"},
+                                    teams)
 
-            ' Write Action Items (B)
-            WriteWithHeader(wsActions,
-                            {"Team", "Action Plan", "Time Started", "ETA", "Status/Reason"},
-                            actions)
-
-            ' Write Team Engaged
-            WriteWithHeader(wsTeams,
-                            {"Team", "Time Engaged"},
-                            teams)
-
-            ' Save
-            wb.SaveAs(filePath)
-            wb.Close(SaveChanges:=False)
-            xlApp.Quit()
+                wb.SaveAs(filePath)
+            End Using
 
             Dim screenshotPath As String = SaveFormScreenshotNextToSpreadsheet(f, filePath)
-
             Return filePath
 
         Catch ex As Exception
-            ' Optional: CSV fallback if Excel is not installed or COM fails
+            ' Optional: CSV fallback if Excel writing fails
             Dim csvFolder = Path.Combine(SHARE_ROOT, "CSV_Fallback_" & DateTime.Now.ToString("yyyyMMdd"))
             Directory.CreateDirectory(csvFolder)
             File.WriteAllLines(Path.Combine(csvFolder, "Summary.csv"), ToCsvLines(CollectSummary(f)))
             File.WriteAllLines(Path.Combine(csvFolder, "Findings.csv"), ToCsvLines(CollectFindings(f)))
             File.WriteAllLines(Path.Combine(csvFolder, "ActionItemsB.csv"), ToCsvLines(CollectActionItemsB(f)))
             File.WriteAllLines(Path.Combine(csvFolder, "TeamEngaged.csv"), ToCsvLines(CollectTeamEngaged(f)))
-            Throw New ApplicationException("Excel export failed; CSV fallback saved to: " & csvFolder, ex)
-        Finally
-            ' Release COM objects to avoid orphaned EXCEL.EXE
-            ReleaseCom(wsSummary) : ReleaseCom(wsFindings) : ReleaseCom(wsActions) : ReleaseCom(wsTeams)
-            ReleaseCom(wb) : ReleaseCom(xlApp)
+            Throw New ApplicationException("ClosedXML export failed; CSV fallback saved to: " & csvFolder, ex)
         End Try
-
-
-
     End Function
 
-    ' Load data from a workbook previously exported by ExportFormToExcel
-    Public Sub LoadFormFromExcel(f As Form1, filePath As String)
-        Dim xlApp As Excel.Application = Nothing
-        Dim wb As Excel.Workbook = Nothing
-
-        If Not File.Exists(filePath) Then
-            Throw New FileNotFoundException("File not found.", filePath)
-        End If
-
-        Try
-            xlApp = New Excel.Application()
-            wb = xlApp.Workbooks.Open(filePath, [ReadOnly]:=True)
-
-            ' 1) Summary
-            Dim wsSummary = CType(wb.Worksheets("Summary"), Excel.Worksheet)
-            Dim kv = ReadSheet(wsSummary)
-            ApplySummaryToForm(f, kv)
-
-            ' 2) Findings
-            Dim wsFindings = CType(wb.Worksheets("Findings"), Excel.Worksheet)
-            Dim findings = ReadSheet(wsFindings, hasHeader:=True) ' returns List(Of String())
-            ApplyFindingsToForm(f, findings)
-
-            ' 3) Action Items B
-            Dim wsActions = CType(wb.Worksheets("Action Items"), Excel.Worksheet)
-            Dim actions = ReadSheet(wsActions, hasHeader:=True)
-            ApplyActionItemsBToForm(f, actions)
-
-            ' 4) Team Engaged
-            Dim wsTeams = CType(wb.Worksheets("Teams Engaged"), Excel.Worksheet)
-            Dim teams = ReadSheet(wsTeams, hasHeader:=True)
-            ApplyTeamEngagedToForm(f, teams)
-
-        Finally
-            If wb IsNot Nothing Then wb.Close(SaveChanges:=False)
-            If xlApp IsNot Nothing Then xlApp.Quit()
-            ReleaseCom(wb) : ReleaseCom(xlApp)
-        End Try
-    End Sub
-
-    ' ========= INTERNAL HELPERS =========
-
-    Private Sub WriteWithHeader(ws As Excel.Worksheet, headers() As String, rows As List(Of String()))
+    Private Sub WriteWithHeader_CXL(ws As IXLWorksheet, headers() As String, rows As List(Of String()))
         ' Header
         For c = 0 To headers.Length - 1
-            ws.Cells(1, c + 1).Value = headers(c)
+            ws.Cell(1, c + 1).Value = headers(c)
+            ws.Cell(1, c + 1).Style.Font.Bold = True
         Next
 
         ' Data
         For r = 0 To rows.Count - 1
             Dim row = rows(r)
             For c = 0 To row.Length - 1
-                ws.Cells(r + 2, c + 1).Value = row(c)
+                ws.Cell(r + 2, c + 1).Value = row(c)
             Next
         Next
 
-        ' Format
-        Dim used As Excel.Range = ws.UsedRange
-        used.Columns.AutoFit()
-        ReleaseCom(used)
+        AdjustToContentsSafe(ws)
     End Sub
 
-    Private Function ReadSheet(ws As Excel.Worksheet, Optional hasHeader As Boolean = False) As List(Of String())
-        Dim list As New List(Of String())()
-        Dim used As Excel.Range = ws.UsedRange
-        Dim rows As Integer = used.Rows.Count
-        Dim cols As Integer = used.Columns.Count
+    Private Sub AdjustToContentsSafe(ws As IXLWorksheet)
+        Dim used = ws.RangeUsed()
+        If used IsNot Nothing Then
+            ws.Columns(used.FirstColumnUsed().ColumnNumber(), used.LastColumnUsed().ColumnNumber()).AdjustToContents()
+        End If
+    End Sub
 
+
+
+    ' ===================== CLOSEDXML IMPORT =====================
+    ' Load data from a workbook previously exported by ExportFormToExcel
+    Public Sub LoadFormFromExcel(f As Form1, filePath As String)
+        If Not File.Exists(filePath) Then
+            Throw New FileNotFoundException("File not found.", filePath)
+        End If
+
+        Using wb As New XLWorkbook(filePath)
+
+            ' 1) Summary
+            Dim wsSummary = wb.Worksheets.FirstOrDefault(Function(s) s.Name = "Summary")
+            If wsSummary Is Nothing Then Throw New ApplicationException("Worksheet 'Summary' not found.")
+            Dim kv = ReadSheet_CXL(wsSummary) ' returns List(Of String())
+            ApplySummaryToForm(f, kv)
+
+            ' 2) Findings
+            Dim wsFindings = wb.Worksheets.FirstOrDefault(Function(s) s.Name = "Findings")
+            If wsFindings IsNot Nothing Then
+                Dim findings = ReadSheet_CXL(wsFindings, hasHeader:=True) ' returns List(Of String())
+                ApplyFindingsToForm(f, findings)
+            End If
+
+            ' 3) Action Items B
+            Dim wsActions = wb.Worksheets.FirstOrDefault(Function(s) s.Name = "Action Items")
+            If wsActions IsNot Nothing Then
+                Dim actions = ReadSheet_CXL(wsActions, hasHeader:=True)
+                ApplyActionItemsBToForm(f, actions)
+            End If
+
+            ' 4) Team Engaged
+            Dim wsTeams = wb.Worksheets.FirstOrDefault(Function(s) s.Name = "Teams Engaged")
+            If wsTeams IsNot Nothing Then
+                Dim teams = ReadSheet_CXL(wsTeams, hasHeader:=True)
+                ApplyTeamEngagedToForm(f, teams)
+            End If
+        End Using
+    End Sub
+
+    Private Function ReadSheet_CXL(ws As IXLWorksheet, Optional hasHeader As Boolean = False) As List(Of String())
+        Dim list As New List(Of String())()
+        If ws Is Nothing Then Return list
+
+        Dim used = ws.RangeUsed()
+        If used Is Nothing Then Return list
+
+        Dim rows As Integer = used.RowCount()
+        Dim cols As Integer = used.ColumnCount()
         Dim startRow As Integer = If(hasHeader, 2, 1)
+
         For r = startRow To rows
             Dim row(cols - 1) As String
             Dim hasAny As Boolean = False
             For c = 1 To cols
-                Dim v = TryCast(CType(used.Cells(r, c), Excel.Range).Value2, Object)
-                Dim s As String = If(v Is Nothing, "", v.ToString())
+                Dim cell = used.Cell(r, c)
+                Dim s As String = GetCellText(cell)
                 row(c - 1) = s
                 If s.Length > 0 Then hasAny = True
             Next
             If hasAny Then list.Add(row)
         Next
 
-        ReleaseCom(used)
         Return list
     End Function
+
+    Private Function GetCellText(cell As IXLCell) As String
+        If cell Is Nothing Then Return String.Empty
+        If cell.IsEmpty() Then Return String.Empty
+        ' Use formatted text so date/number cells import the way users see them
+        Return cell.GetFormattedString()
+    End Function
+
+
+
+    ' ========= INTERNAL HELPERS (UNCHANGED FROM YOURS) =========
 
     Private Function CollectSummary(f As Form1) As List(Of (String, String))
         Dim s As New List(Of (String, String))()
@@ -325,8 +303,6 @@ Module ExportImport
         s.Add(("Communications Lead", f.tbCommsLead.Text))
         s.Add(("Logistics Lead", f.tbLogisticsLead.Text))
         s.Add(("Technical Lead", f.tbTechLead.Text))
-
-
 
         Return s
     End Function
@@ -408,7 +384,6 @@ Module ExportImport
         ' Find useful keys
         Dim map = kv.Where(Function(a) a.Length >= 2).ToDictionary(Function(a) a(0), Function(a) a(1))
 
-
         ' map: Dictionary(Of String, String)
         If map.ContainsKey("Start Time") Then
             Dim raw As String = If(map("Start Time"), String.Empty).Trim()
@@ -420,11 +395,9 @@ Module ExportImport
             If Double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, serial) Then
                 parsed = DateTime.FromOADate(serial)
 
-                ' Otherwise, try as a date/time string
             ElseIf DateTime.TryParse(raw, parsed) Then
                 ' parsed ok
 
-                ' Fallback if unparseable
             Else
                 parsed = DateTime.Now.AddHours(-1)
             End If
@@ -435,11 +408,7 @@ Module ExportImport
             f.tbStartTime.Text = DateTime.Now.AddHours(-1).ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
         End If
 
-
-
-
         ' Manual mapping of other fields
-
         If map.ContainsKey("Incident Number") Then f.tbINC.Text = map("Incident Number")
         If map.ContainsKey("Incident Description") Then f.tbDesc.Text = map("Incident Description")
         If map.ContainsKey("Business Impact") Then f.rtbBusinessImpact.Text = map("Business Impact")
@@ -463,7 +432,6 @@ Module ExportImport
                 f.picboxMIState.Image = My.Resources.Non_MI
                 f.btnPromoted.Text = "Promoted"
             End If
-
         End If
 
         If map.ContainsKey("CC Engagement Time") Then f.lblCCEngagementDurationTimer.Text = map("CC Engagement Time")
@@ -474,7 +442,6 @@ Module ExportImport
 
         ' Re-validate timers after setting start time
         f.ValidateAndStartIssueTimer()
-
     End Sub
 
     Private Sub ApplyFindingsToForm(f As Form1, data As List(Of String()))
@@ -488,8 +455,6 @@ Module ExportImport
         For Each row In data
             Dim finding As String = If(row.Length > 0, row(0), "")
             Dim tsRaw As String = If(row.Length > 1, row(1), "")
-            'Dim ts As String = If(row.Length > 1, row(1), "")
-
             Dim ts As String = NormalizeTs(tsRaw)
 
             Dim r As Integer = f.tlpFindings.RowCount
@@ -530,18 +495,9 @@ Module ExportImport
             f.tlpActionItemsB.RowCount += 1
             f.tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.AutoSize))
 
-            Dim cells(4) As TextBox
             For c = 0 To 4
-
-
-
                 Dim raw As String = If(c < row.Length, row(c), String.Empty)
-
-                ' Normalize only for columns 3 & 4 (0-based: 2 and 3)
-                Dim display As String =
-                If(c = 2 OrElse c = 3, NormalizeTs(raw), raw)
-
-
+                Dim display As String = If(c = 2 OrElse c = 3, NormalizeTs(raw), raw)
 
                 Dim tb As New TextBox() With {
                     .AutoSize = False,
@@ -553,7 +509,6 @@ Module ExportImport
                     .ReadOnly = True,
                     .Text = display
                 }
-                cells(c) = tb
                 f.tlpActionItemsB.Controls.Add(tb, c, r)
             Next
         Next
@@ -576,7 +531,6 @@ Module ExportImport
             f.tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.AutoSize))
             Dim timeRaw As String = If(row.Length > 1, row(1), String.Empty)
 
-
             Dim tbTeam As New TextBox() With {
                 .AutoSize = False, .Multiline = False, .Height = 26,
                 .Dock = DockStyle.Fill, .BorderStyle = BorderStyle.None, .Margin = New Padding(2),
@@ -596,14 +550,7 @@ Module ExportImport
         f.AddInputRow_TeamEngaged_TE2()
     End Sub
 
-    Private Sub ReleaseCom(obj As Object)
-        Try
-            If obj IsNot Nothing Then Marshal.FinalReleaseComObject(obj)
-        Catch
-        Finally
-            obj = Nothing
-        End Try
-    End Sub
+
 
     ' ---- CSV fallback helpers (used only in catch) ----
     Private Function ToCsvLines(kv As List(Of (String, String))) As IEnumerable(Of String)
@@ -672,27 +619,27 @@ Module ExportImport
 
         ' 2) Try explicit formats you expect to see (string dates/times)
         Dim formats As String() = {
-        "yyyy/MM/dd HH:mm:ss",
-        "yyyy/MM/dd hh:mm:ss tt",
-        "yyyy-MM-dd HH:mm:ss",
-        "yyyy-MM-dd hh:mm:ss tt",
-        "M/d/yyyy h:mm tt",
-        "M/d/yyyy H:mm",
-        "MM/dd/yyyy hh:mm:ss tt",
-        "MM/dd/yyyy HH:mm:ss",
-        "MM/dd/yyyy",
-        "yyyy-MM-dd",
-        "yyyy/MM/dd",
-        "h:mm tt",
-        "H:mm"
-    }
+            "yyyy/MM/dd HH:mm:ss",
+            "yyyy/MM/dd hh:mm:ss tt",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd hh:mm:ss tt",
+            "M/d/yyyy h:mm tt",
+            "M/d/yyyy H:mm",
+            "MM/dd/yyyy hh:mm:ss tt",
+            "MM/dd/yyyy HH:mm:ss",
+            "MM/dd/yyyy",
+            "yyyy-MM-dd",
+            "yyyy/MM/dd",
+            "h:mm tt",
+            "H:mm"
+        }
 
         If DateTime.TryParseExact(
-        s,
-        formats,
-        CultureInfo.InvariantCulture,
-        DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal,
-        dt) Then
+            s,
+            formats,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AllowWhiteSpaces Or DateTimeStyles.AssumeLocal,
+            dt) Then
 
             Return dt.ToString("yyyy/MM/dd hh:mm:ss tt", CultureInfo.InvariantCulture)
         End If
@@ -705,6 +652,7 @@ Module ExportImport
         ' 4) Could not parse
         Return String.Empty
     End Function
+
 
 End Module
 
