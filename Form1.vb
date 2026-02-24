@@ -745,6 +745,7 @@ Public Class Form1
         lblTechnicalLead.Tag = "header"
         lblIssueDuration.Tag = "header"
         lblCCEngagementDuration.Tag = "header"
+        lblChangeScrub.Tag = "header"
 
         lblBusinessImpact.Tag = "header_2"
         lblFindings.Tag = "header_2"
