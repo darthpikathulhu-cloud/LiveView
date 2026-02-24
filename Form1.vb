@@ -276,6 +276,8 @@ Module ExportImport
 
     ' ========= INTERNAL HELPERS (UNCHANGED FROM YOURS) =========
 
+
+
     Private Function CollectSummary(f As Form1) As List(Of (String, String))
         Dim s As New List(Of (String, String))()
         ' Add whatever high-level fields you want to persist
@@ -434,7 +436,12 @@ Module ExportImport
             End If
         End If
 
-        If map.ContainsKey("CC Engagement Time") Then f.lblCCEngagementDurationTimer.Text = map("CC Engagement Time")
+
+        If map.ContainsKey("CC Engagement Time") Then
+            ' Continue the live counter from the imported value
+            f.ApplyImportedCcEngagementTime(map("CC Engagement Time"))
+        End If
+
         If map.ContainsKey("Incident Commander") Then f.tbCommander.Text = map("Incident Commander")
         If map.ContainsKey("Communications Lead") Then f.tbCommsLead.Text = map("Communications Lead")
         If map.ContainsKey("Logistics Lead") Then f.tbLogisticsLead.Text = map("Logistics Lead")
@@ -667,6 +674,11 @@ Public Class Form1
 
     Private sw As New Stopwatch()
 
+
+    ' Tracks any pre-existing elapsed to continue from (e.g., imported from Excel)
+    Private _ccElapsedOffset As TimeSpan = TimeSpan.Zero
+
+
     'Image Related
     Private _noteIndex As Integer = 0
     Private showingImage1 As Boolean = True
@@ -678,6 +690,43 @@ Public Class Form1
     Private _startFrom As DateTime
 
 
+    ' Try to parse strings like "0:00:05", "12:34:56", "123:45:06" (hours can exceed 23)
+    Private Function TryParseHmsFlexible(ByVal s As String, ByRef result As TimeSpan) As Boolean
+        If String.IsNullOrWhiteSpace(s) Then Return False
+        Dim m = System.Text.RegularExpressions.Regex.Match(s.Trim(), "^(?<h>\d+):(?<m>\d{1,2}):(?<s>\d{1,2})$")
+        If Not m.Success Then Return False
+
+        Dim h As Integer = Integer.Parse(m.Groups("h").Value)
+        Dim mi As Integer = Integer.Parse(m.Groups("m").Value)
+        Dim se As Integer = Integer.Parse(m.Groups("s").Value)
+
+        If mi < 0 OrElse mi > 59 OrElse se < 0 OrElse se > 59 Then Return False
+
+        result = TimeSpan.FromHours(h) + TimeSpan.FromMinutes(mi) + TimeSpan.FromSeconds(se)
+        Return True
+    End Function
+
+    ' Apply imported elapsed (continue counting from that point)
+    Public Sub ApplyImportedCcEngagementTime(ByVal value As String)
+        Dim ts As TimeSpan
+        If TryParseHmsFlexible(value, ts) Then
+            _ccElapsedOffset = ts
+
+            ' Normalize label and restart the live stopwatch from zero;
+            ' rendered value will be (offset + sw.Elapsed)
+            lblCCEngagementDurationTimer.Text = $"{CInt(ts.TotalHours):00}:{ts.Minutes:00}:{ts.Seconds:00}"
+
+            sw.Reset()
+            sw.Start()
+        Else
+            ' If parsing fails, keep counting from zero
+            _ccElapsedOffset = TimeSpan.Zero
+            lblCCEngagementDurationTimer.Text = "00:00:00"
+
+            sw.Reset()
+            sw.Start()
+        End If
+    End Sub
 
     Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
@@ -870,7 +919,10 @@ Public Class Form1
 
 
     Private Sub tmrUi_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
-        UpdateElapsedLabel(sw.Elapsed)
+
+        ' Show: importedOffset + stopwatch
+        UpdateElapsedLabel(_ccElapsedOffset + sw.Elapsed)
+
     End Sub
 
     Private Sub UpdateElapsedLabel(ts As TimeSpan)
