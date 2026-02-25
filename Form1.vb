@@ -18,6 +18,29 @@ Imports System.Linq
 
 
 
+Module Program
+    <STAThread>
+    Sub Main()
+        AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnUnhandled
+        AddHandler Application.ThreadException, AddressOf OnThreadException
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException)
+        Application.EnableVisualStyles()
+        Application.SetCompatibleTextRenderingDefault(False)
+        Application.Run(New Form1())
+    End Sub
+
+    Private Sub OnUnhandled(sender As Object, e As UnhandledExceptionEventArgs)
+        MessageBox.Show(e.ExceptionObject.ToString(), "Unhandled", MessageBoxButtons.OK, MessageBoxIcon.Error)
+    End Sub
+
+    Private Sub OnThreadException(sender As Object, e As Threading.ThreadExceptionEventArgs)
+        MessageBox.Show(e.Exception.ToString(), "ThreadException", MessageBoxButtons.OK, MessageBoxIcon.Error)
+    End Sub
+End Module
+
+
+
+
 
 Module ExportImport
 
@@ -2014,10 +2037,8 @@ Public Class Form1
         Dim curDate As Date = Date.Now
         Dim mst As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("US Mountain Standard Time")
         Dim pst As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard Time")
-        Dim mnl As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila")
         Dim curTimeMST As Date = TimeZoneInfo.ConvertTime(curDate, mst)
         Dim curTimePST As Date = TimeZoneInfo.ConvertTime(curDate, pst)
-        Dim curTimeMNL As Date = TimeZoneInfo.ConvertTime(curDate, mnl)
 
         currentTsLabel.Text = curTimeMST.ToString("yyyy/MM/dd hh:mm:ss tt") ' or "yyyy-MM-dd HH:mm"
 
