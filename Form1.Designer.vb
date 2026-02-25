@@ -28,16 +28,16 @@ Partial Class Form1
         tlpInner = New TableLayoutPanel()
         TableLayoutPanel5 = New TableLayoutPanel()
         TableLayoutPanel8 = New TableLayoutPanel()
+        TableLayoutPanel13 = New TableLayoutPanel()
+        TableLayoutPanel14 = New TableLayoutPanel()
+        btnChangeScrubAdd = New Button()
+        btnChangeScrubEdit = New Button()
+        pnlChangeScrubHost = New Panel()
         pnlActionItemsB = New Panel()
         tlpActionItemsB = New TableLayoutPanel()
         TableLayoutPanel10 = New TableLayoutPanel()
         pnlTeamEngaged = New Panel()
         tlpTeamEngaged = New TableLayoutPanel()
-        TableLayoutPanel11 = New TableLayoutPanel()
-        TableLayoutPanel12 = New TableLayoutPanel()
-        btnChangeScrubAdd = New Button()
-        btnChangeScrubEdit = New Button()
-        lblChangeScrub = New Label()
         TableLayoutPanel9 = New TableLayoutPanel()
         btnExport = New Button()
         btnOpen = New Button()
@@ -86,11 +86,11 @@ Partial Class Form1
         tlpInner.SuspendLayout()
         TableLayoutPanel5.SuspendLayout()
         TableLayoutPanel8.SuspendLayout()
+        TableLayoutPanel13.SuspendLayout()
+        TableLayoutPanel14.SuspendLayout()
         pnlActionItemsB.SuspendLayout()
         TableLayoutPanel10.SuspendLayout()
         pnlTeamEngaged.SuspendLayout()
-        TableLayoutPanel11.SuspendLayout()
-        TableLayoutPanel12.SuspendLayout()
         TableLayoutPanel9.SuspendLayout()
         TableLayoutPanel1.SuspendLayout()
         picboxPrio.SuspendLayout()
@@ -111,65 +111,127 @@ Partial Class Form1
         tlpMain.Controls.Add(tlpInner, 0, 0)
         tlpMain.Dock = DockStyle.Fill
         tlpMain.Location = New Point(0, 0)
-        tlpMain.Margin = New Padding(3, 4, 3, 4)
         tlpMain.Name = "tlpMain"
         tlpMain.RowCount = 1
-        tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-        tlpMain.Size = New Size(1429, 988)
+        tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpMain.Size = New Size(1250, 741)
         tlpMain.TabIndex = 1
         ' 
         ' tlpInner
         ' 
         tlpInner.ColumnCount = 2
-        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpInner.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         tlpInner.Controls.Add(TableLayoutPanel5, 1, 1)
         tlpInner.Controls.Add(TableLayoutPanel1, 0, 0)
         tlpInner.Controls.Add(TableLayoutPanel2, 0, 1)
         tlpInner.Controls.Add(TableLayoutPanel4, 1, 0)
         tlpInner.Dock = DockStyle.Fill
-        tlpInner.Location = New Point(3, 4)
-        tlpInner.Margin = New Padding(3, 4, 3, 4)
+        tlpInner.Location = New Point(3, 3)
         tlpInner.Name = "tlpInner"
         tlpInner.RowCount = 2
-        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 75.0F))
-        tlpInner.Size = New Size(1423, 980)
+        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        tlpInner.RowStyles.Add(New RowStyle(SizeType.Percent, 75F))
+        tlpInner.Size = New Size(1244, 735)
         tlpInner.TabIndex = 0
         ' 
         ' TableLayoutPanel5
         ' 
         TableLayoutPanel5.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel5.ColumnCount = 1
-        TableLayoutPanel5.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel5.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel5.Controls.Add(TableLayoutPanel8, 0, 0)
         TableLayoutPanel5.Controls.Add(TableLayoutPanel9, 0, 1)
         TableLayoutPanel5.Dock = DockStyle.Fill
-        TableLayoutPanel5.Location = New Point(714, 249)
-        TableLayoutPanel5.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel5.Location = New Point(625, 186)
         TableLayoutPanel5.Name = "TableLayoutPanel5"
         TableLayoutPanel5.RowCount = 2
-        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Absolute, 53.0F))
-        TableLayoutPanel5.Size = New Size(706, 727)
+        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel5.RowStyles.Add(New RowStyle(SizeType.Absolute, 40F))
+        TableLayoutPanel5.Size = New Size(616, 546)
         TableLayoutPanel5.TabIndex = 3
         ' 
         ' TableLayoutPanel8
         ' 
         TableLayoutPanel8.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel8.ColumnCount = 1
-        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel8.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        TableLayoutPanel8.Controls.Add(TableLayoutPanel13, 0, 2)
         TableLayoutPanel8.Controls.Add(pnlActionItemsB, 0, 0)
         TableLayoutPanel8.Controls.Add(TableLayoutPanel10, 0, 1)
         TableLayoutPanel8.Dock = DockStyle.Fill
-        TableLayoutPanel8.Location = New Point(4, 5)
-        TableLayoutPanel8.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel8.Location = New Point(4, 4)
         TableLayoutPanel8.Name = "TableLayoutPanel8"
-        TableLayoutPanel8.RowCount = 2
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-        TableLayoutPanel8.Size = New Size(698, 663)
+        TableLayoutPanel8.RowCount = 3
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 33.3333321F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 33.3333321F))
+        TableLayoutPanel8.RowStyles.Add(New RowStyle(SizeType.Percent, 33.3333321F))
+        TableLayoutPanel8.Size = New Size(608, 497)
         TableLayoutPanel8.TabIndex = 0
+        ' 
+        ' TableLayoutPanel13
+        ' 
+        TableLayoutPanel13.BackgroundImage = My.Resources.Resources.bg_texture
+        TableLayoutPanel13.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
+        TableLayoutPanel13.ColumnCount = 1
+        TableLayoutPanel13.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        TableLayoutPanel13.Controls.Add(TableLayoutPanel14, 0, 1)
+        TableLayoutPanel13.Controls.Add(pnlChangeScrubHost, 0, 0)
+        TableLayoutPanel13.Dock = DockStyle.Fill
+        TableLayoutPanel13.Location = New Point(4, 333)
+        TableLayoutPanel13.Margin = New Padding(3, 2, 3, 2)
+        TableLayoutPanel13.Name = "TableLayoutPanel13"
+        TableLayoutPanel13.RowCount = 2
+        TableLayoutPanel13.RowStyles.Add(New RowStyle(SizeType.Percent, 80F))
+        TableLayoutPanel13.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel13.Size = New Size(600, 161)
+        TableLayoutPanel13.TabIndex = 21
+        ' 
+        ' TableLayoutPanel14
+        ' 
+        TableLayoutPanel14.ColumnCount = 2
+        TableLayoutPanel14.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        TableLayoutPanel14.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        TableLayoutPanel14.Controls.Add(btnChangeScrubAdd, 0, 0)
+        TableLayoutPanel14.Controls.Add(btnChangeScrubEdit, 1, 0)
+        TableLayoutPanel14.Dock = DockStyle.Fill
+        TableLayoutPanel14.Location = New Point(4, 130)
+        TableLayoutPanel14.Margin = New Padding(3, 2, 3, 2)
+        TableLayoutPanel14.Name = "TableLayoutPanel14"
+        TableLayoutPanel14.RowCount = 1
+        TableLayoutPanel14.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel14.Size = New Size(592, 28)
+        TableLayoutPanel14.TabIndex = 0
+        ' 
+        ' btnChangeScrubAdd
+        ' 
+        btnChangeScrubAdd.Anchor = AnchorStyles.None
+        btnChangeScrubAdd.Location = New Point(107, 3)
+        btnChangeScrubAdd.Margin = New Padding(3, 2, 3, 2)
+        btnChangeScrubAdd.Name = "btnChangeScrubAdd"
+        btnChangeScrubAdd.Size = New Size(82, 22)
+        btnChangeScrubAdd.TabIndex = 0
+        btnChangeScrubAdd.Text = "Add"
+        btnChangeScrubAdd.UseVisualStyleBackColor = True
+        ' 
+        ' btnChangeScrubEdit
+        ' 
+        btnChangeScrubEdit.Anchor = AnchorStyles.None
+        btnChangeScrubEdit.Location = New Point(403, 2)
+        btnChangeScrubEdit.Margin = New Padding(3, 2, 3, 2)
+        btnChangeScrubEdit.Name = "btnChangeScrubEdit"
+        btnChangeScrubEdit.Size = New Size(82, 24)
+        btnChangeScrubEdit.TabIndex = 1
+        btnChangeScrubEdit.Text = "Edit"
+        btnChangeScrubEdit.UseVisualStyleBackColor = True
+        ' 
+        ' pnlChangeScrubHost
+        ' 
+        pnlChangeScrubHost.Dock = DockStyle.Fill
+        pnlChangeScrubHost.Location = New Point(4, 4)
+        pnlChangeScrubHost.Name = "pnlChangeScrubHost"
+        pnlChangeScrubHost.Size = New Size(592, 120)
+        pnlChangeScrubHost.TabIndex = 2
         ' 
         ' pnlActionItemsB
         ' 
@@ -177,10 +239,9 @@ Partial Class Form1
         pnlActionItemsB.BackgroundImage = My.Resources.Resources.bg_texture
         pnlActionItemsB.Controls.Add(tlpActionItemsB)
         pnlActionItemsB.Dock = DockStyle.Fill
-        pnlActionItemsB.Location = New Point(4, 5)
-        pnlActionItemsB.Margin = New Padding(3, 4, 3, 4)
+        pnlActionItemsB.Location = New Point(4, 4)
         pnlActionItemsB.Name = "pnlActionItemsB"
-        pnlActionItemsB.Size = New Size(690, 322)
+        pnlActionItemsB.Size = New Size(600, 158)
         pnlActionItemsB.TabIndex = 19
         ' 
         ' tlpActionItemsB
@@ -188,35 +249,31 @@ Partial Class Form1
         tlpActionItemsB.AutoSize = True
         tlpActionItemsB.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpActionItemsB.ColumnCount = 5
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 169.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 133.0F))
-        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 103.0F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 148F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 116F))
+        tlpActionItemsB.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 91F))
         tlpActionItemsB.Dock = DockStyle.Top
         tlpActionItemsB.Location = New Point(0, 0)
-        tlpActionItemsB.Margin = New Padding(3, 4, 3, 4)
         tlpActionItemsB.Name = "tlpActionItemsB"
         tlpActionItemsB.RowCount = 1
-        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-        tlpActionItemsB.Size = New Size(690, 0)
+        tlpActionItemsB.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpActionItemsB.Size = New Size(600, 0)
         tlpActionItemsB.TabIndex = 0
         ' 
         ' TableLayoutPanel10
         ' 
         TableLayoutPanel10.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
-        TableLayoutPanel10.ColumnCount = 2
-        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 60.0F))
-        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 40.0F))
+        TableLayoutPanel10.ColumnCount = 1
+        TableLayoutPanel10.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         TableLayoutPanel10.Controls.Add(pnlTeamEngaged, 0, 0)
-        TableLayoutPanel10.Controls.Add(TableLayoutPanel11, 1, 0)
         TableLayoutPanel10.Dock = DockStyle.Fill
-        TableLayoutPanel10.Location = New Point(4, 336)
-        TableLayoutPanel10.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel10.Location = New Point(4, 169)
         TableLayoutPanel10.Name = "TableLayoutPanel10"
         TableLayoutPanel10.RowCount = 1
-        TableLayoutPanel10.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel10.Size = New Size(690, 322)
+        TableLayoutPanel10.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel10.Size = New Size(600, 158)
         TableLayoutPanel10.TabIndex = 20
         ' 
         ' pnlTeamEngaged
@@ -225,10 +282,9 @@ Partial Class Form1
         pnlTeamEngaged.BackgroundImage = My.Resources.Resources.bg_texture
         pnlTeamEngaged.Controls.Add(tlpTeamEngaged)
         pnlTeamEngaged.Dock = DockStyle.Fill
-        pnlTeamEngaged.Location = New Point(4, 5)
-        pnlTeamEngaged.Margin = New Padding(3, 4, 3, 4)
+        pnlTeamEngaged.Location = New Point(4, 4)
         pnlTeamEngaged.Name = "pnlTeamEngaged"
-        pnlTeamEngaged.Size = New Size(406, 312)
+        pnlTeamEngaged.Size = New Size(592, 150)
         pnlTeamEngaged.TabIndex = 0
         ' 
         ' tlpTeamEngaged
@@ -236,107 +292,41 @@ Partial Class Form1
         tlpTeamEngaged.AutoSize = True
         tlpTeamEngaged.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpTeamEngaged.ColumnCount = 2
-        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        tlpTeamEngaged.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         tlpTeamEngaged.Dock = DockStyle.Top
         tlpTeamEngaged.Location = New Point(0, 0)
-        tlpTeamEngaged.Margin = New Padding(3, 4, 3, 4)
         tlpTeamEngaged.Name = "tlpTeamEngaged"
         tlpTeamEngaged.RowCount = 1
-        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-        tlpTeamEngaged.Size = New Size(406, 0)
+        tlpTeamEngaged.RowStyles.Add(New RowStyle(SizeType.Percent, 50F))
+        tlpTeamEngaged.Size = New Size(592, 0)
         tlpTeamEngaged.TabIndex = 0
-        ' 
-        ' TableLayoutPanel11
-        ' 
-        TableLayoutPanel11.BackgroundImage = My.Resources.Resources.bg_texture
-        TableLayoutPanel11.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
-        TableLayoutPanel11.ColumnCount = 1
-        TableLayoutPanel11.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel11.Controls.Add(TableLayoutPanel12, 0, 2)
-        TableLayoutPanel11.Controls.Add(lblChangeScrub, 0, 0)
-        TableLayoutPanel11.Dock = DockStyle.Fill
-        TableLayoutPanel11.Location = New Point(417, 4)
-        TableLayoutPanel11.Name = "TableLayoutPanel11"
-        TableLayoutPanel11.RowCount = 3
-        TableLayoutPanel11.RowStyles.Add(New RowStyle(SizeType.Percent, 15.0F))
-        TableLayoutPanel11.RowStyles.Add(New RowStyle(SizeType.Percent, 70.0F))
-        TableLayoutPanel11.RowStyles.Add(New RowStyle(SizeType.Percent, 15.0F))
-        TableLayoutPanel11.Size = New Size(269, 314)
-        TableLayoutPanel11.TabIndex = 1
-        ' 
-        ' TableLayoutPanel12
-        ' 
-        TableLayoutPanel12.ColumnCount = 2
-        TableLayoutPanel12.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        TableLayoutPanel12.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        TableLayoutPanel12.Controls.Add(btnChangeScrubAdd, 0, 0)
-        TableLayoutPanel12.Controls.Add(btnChangeScrubEdit, 1, 0)
-        TableLayoutPanel12.Dock = DockStyle.Fill
-        TableLayoutPanel12.Location = New Point(4, 269)
-        TableLayoutPanel12.Name = "TableLayoutPanel12"
-        TableLayoutPanel12.RowCount = 1
-        TableLayoutPanel12.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel12.Size = New Size(261, 41)
-        TableLayoutPanel12.TabIndex = 0
-        ' 
-        ' btnChangeScrubAdd
-        ' 
-        btnChangeScrubAdd.Anchor = AnchorStyles.None
-        btnChangeScrubAdd.Location = New Point(18, 6)
-        btnChangeScrubAdd.Name = "btnChangeScrubAdd"
-        btnChangeScrubAdd.Size = New Size(94, 29)
-        btnChangeScrubAdd.TabIndex = 0
-        btnChangeScrubAdd.Text = "Add"
-        btnChangeScrubAdd.UseVisualStyleBackColor = True
-        ' 
-        ' btnChangeScrubEdit
-        ' 
-        btnChangeScrubEdit.Anchor = AnchorStyles.None
-        btnChangeScrubEdit.Location = New Point(148, 6)
-        btnChangeScrubEdit.Name = "btnChangeScrubEdit"
-        btnChangeScrubEdit.Size = New Size(94, 29)
-        btnChangeScrubEdit.TabIndex = 1
-        btnChangeScrubEdit.Text = "Edit"
-        btnChangeScrubEdit.UseVisualStyleBackColor = True
-        ' 
-        ' lblChangeScrub
-        ' 
-        lblChangeScrub.Anchor = AnchorStyles.None
-        lblChangeScrub.AutoSize = True
-        lblChangeScrub.Location = New Point(84, 14)
-        lblChangeScrub.Name = "lblChangeScrub"
-        lblChangeScrub.Size = New Size(100, 20)
-        lblChangeScrub.TabIndex = 1
-        lblChangeScrub.Text = "Change Scrub"
         ' 
         ' TableLayoutPanel9
         ' 
         TableLayoutPanel9.ColumnCount = 4
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel9.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
         TableLayoutPanel9.Controls.Add(btnExport, 1, 0)
         TableLayoutPanel9.Controls.Add(btnOpen, 0, 0)
         TableLayoutPanel9.Controls.Add(btnAddActionItem, 3, 0)
         TableLayoutPanel9.Controls.Add(btnTeamEngaged, 2, 0)
         TableLayoutPanel9.Dock = DockStyle.Fill
-        TableLayoutPanel9.Location = New Point(4, 677)
-        TableLayoutPanel9.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel9.Location = New Point(4, 508)
         TableLayoutPanel9.Name = "TableLayoutPanel9"
         TableLayoutPanel9.RowCount = 1
-        TableLayoutPanel9.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel9.Size = New Size(698, 45)
+        TableLayoutPanel9.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel9.Size = New Size(608, 34)
         TableLayoutPanel9.TabIndex = 1
         ' 
         ' btnExport
         ' 
         btnExport.Anchor = AnchorStyles.None
-        btnExport.Location = New Point(198, 7)
-        btnExport.Margin = New Padding(3, 4, 3, 4)
+        btnExport.Location = New Point(173, 5)
         btnExport.Name = "btnExport"
-        btnExport.Size = New Size(125, 31)
+        btnExport.Size = New Size(109, 23)
         btnExport.TabIndex = 5
         btnExport.Text = "Export"
         btnExport.UseVisualStyleBackColor = True
@@ -344,10 +334,9 @@ Partial Class Form1
         ' btnOpen
         ' 
         btnOpen.Anchor = AnchorStyles.None
-        btnOpen.Location = New Point(24, 7)
-        btnOpen.Margin = New Padding(3, 4, 3, 4)
+        btnOpen.Location = New Point(21, 5)
         btnOpen.Name = "btnOpen"
-        btnOpen.Size = New Size(125, 31)
+        btnOpen.Size = New Size(109, 23)
         btnOpen.TabIndex = 4
         btnOpen.Text = "Open/Load"
         btnOpen.UseVisualStyleBackColor = True
@@ -355,10 +344,9 @@ Partial Class Form1
         ' btnAddActionItem
         ' 
         btnAddActionItem.Anchor = AnchorStyles.None
-        btnAddActionItem.Location = New Point(541, 7)
-        btnAddActionItem.Margin = New Padding(3, 4, 3, 4)
+        btnAddActionItem.Location = New Point(471, 5)
         btnAddActionItem.Name = "btnAddActionItem"
-        btnAddActionItem.Size = New Size(138, 31)
+        btnAddActionItem.Size = New Size(121, 23)
         btnAddActionItem.TabIndex = 3
         btnAddActionItem.Text = "Add Action Item"
         btnAddActionItem.UseVisualStyleBackColor = True
@@ -366,10 +354,9 @@ Partial Class Form1
         ' btnTeamEngaged
         ' 
         btnTeamEngaged.Anchor = AnchorStyles.None
-        btnTeamEngaged.Location = New Point(372, 7)
-        btnTeamEngaged.Margin = New Padding(3, 4, 3, 4)
+        btnTeamEngaged.Location = New Point(325, 5)
         btnTeamEngaged.Name = "btnTeamEngaged"
-        btnTeamEngaged.Size = New Size(125, 31)
+        btnTeamEngaged.Size = New Size(109, 23)
         btnTeamEngaged.TabIndex = 2
         btnTeamEngaged.Text = "Team Engaged"
         btnTeamEngaged.UseVisualStyleBackColor = True
@@ -383,41 +370,39 @@ Partial Class Form1
         TableLayoutPanel1.Controls.Add(picboxPrio, 1, 0)
         TableLayoutPanel1.Controls.Add(TableLayoutPanel7, 0, 0)
         TableLayoutPanel1.Dock = DockStyle.Fill
-        TableLayoutPanel1.Location = New Point(3, 4)
-        TableLayoutPanel1.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel1.Location = New Point(3, 3)
         TableLayoutPanel1.Name = "TableLayoutPanel1"
         TableLayoutPanel1.RowCount = 1
         TableLayoutPanel1.RowStyles.Add(New RowStyle(SizeType.Percent, 49.1525421F))
-        TableLayoutPanel1.Size = New Size(705, 237)
+        TableLayoutPanel1.Size = New Size(616, 177)
         TableLayoutPanel1.TabIndex = 0
         ' 
         ' picboxPrio
         ' 
         picboxPrio.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         picboxPrio.ColumnCount = 2
-        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+        picboxPrio.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         picboxPrio.Controls.Add(lblMIState, 1, 0)
         picboxPrio.Controls.Add(lblPrio, 0, 0)
         picboxPrio.Controls.Add(pbPrio, 0, 1)
         picboxPrio.Controls.Add(picboxMIState, 1, 1)
         picboxPrio.Dock = DockStyle.Fill
-        picboxPrio.Location = New Point(391, 5)
-        picboxPrio.Margin = New Padding(3, 4, 3, 4)
+        picboxPrio.Location = New Point(342, 4)
         picboxPrio.Name = "picboxPrio"
         picboxPrio.RowCount = 2
-        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 75.0F))
-        picboxPrio.Size = New Size(310, 227)
+        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        picboxPrio.RowStyles.Add(New RowStyle(SizeType.Percent, 75F))
+        picboxPrio.Size = New Size(270, 169)
         picboxPrio.TabIndex = 0
         ' 
         ' lblMIState
         ' 
         lblMIState.Anchor = AnchorStyles.None
         lblMIState.AutoSize = True
-        lblMIState.Location = New Point(198, 19)
+        lblMIState.Location = New Point(175, 14)
         lblMIState.Name = "lblMIState"
-        lblMIState.Size = New Size(67, 20)
+        lblMIState.Size = New Size(53, 15)
         lblMIState.TabIndex = 18
         lblMIState.Text = "MI State:"
         ' 
@@ -425,9 +410,9 @@ Partial Class Form1
         ' 
         lblPrio.Anchor = AnchorStyles.None
         lblPrio.AutoSize = True
-        lblPrio.Location = New Point(48, 19)
+        lblPrio.Location = New Point(43, 14)
         lblPrio.Name = "lblPrio"
-        lblPrio.Size = New Size(59, 20)
+        lblPrio.Size = New Size(48, 15)
         lblPrio.TabIndex = 17
         lblPrio.Text = "Priority:"
         ' 
@@ -435,10 +420,9 @@ Partial Class Form1
         ' 
         pbPrio.Dock = DockStyle.Fill
         pbPrio.Image = My.Resources.Resources.icon_P2
-        pbPrio.Location = New Point(4, 62)
-        pbPrio.Margin = New Padding(3, 4, 3, 4)
+        pbPrio.Location = New Point(4, 46)
         pbPrio.Name = "pbPrio"
-        pbPrio.Size = New Size(147, 160)
+        pbPrio.Size = New Size(127, 119)
         pbPrio.SizeMode = PictureBoxSizeMode.StretchImage
         pbPrio.TabIndex = 0
         pbPrio.TabStop = False
@@ -447,10 +431,9 @@ Partial Class Form1
         ' 
         picboxMIState.Dock = DockStyle.Fill
         picboxMIState.Image = My.Resources.Resources.Non_MI
-        picboxMIState.Location = New Point(158, 62)
-        picboxMIState.Margin = New Padding(3, 4, 3, 4)
+        picboxMIState.Location = New Point(138, 46)
         picboxMIState.Name = "picboxMIState"
-        picboxMIState.Size = New Size(148, 160)
+        picboxMIState.Size = New Size(128, 119)
         picboxMIState.SizeMode = PictureBoxSizeMode.StretchImage
         picboxMIState.TabIndex = 1
         picboxMIState.TabStop = False
@@ -459,60 +442,56 @@ Partial Class Form1
         ' 
         TableLayoutPanel7.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel7.ColumnCount = 1
-        TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel7.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel7.Controls.Add(tbStartTime, 0, 3)
         TableLayoutPanel7.Controls.Add(lblStartTime, 0, 2)
         TableLayoutPanel7.Controls.Add(tbDesc, 0, 1)
         TableLayoutPanel7.Controls.Add(tbINC, 0, 0)
         TableLayoutPanel7.Dock = DockStyle.Fill
-        TableLayoutPanel7.Location = New Point(4, 5)
-        TableLayoutPanel7.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel7.Location = New Point(4, 4)
         TableLayoutPanel7.Name = "TableLayoutPanel7"
         TableLayoutPanel7.RowCount = 4
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 40.0F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel7.Size = New Size(380, 227)
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 40F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel7.Size = New Size(331, 169)
         TableLayoutPanel7.TabIndex = 1
         ' 
         ' tbStartTime
         ' 
         tbStartTime.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbStartTime.Location = New Point(4, 189)
-        tbStartTime.Margin = New Padding(3, 4, 3, 4)
+        tbStartTime.Location = New Point(4, 139)
         tbStartTime.Name = "tbStartTime"
-        tbStartTime.Size = New Size(372, 27)
+        tbStartTime.Size = New Size(323, 23)
         tbStartTime.TabIndex = 19
         ' 
         ' lblStartTime
         ' 
         lblStartTime.Anchor = AnchorStyles.Left
         lblStartTime.AutoSize = True
-        lblStartTime.Location = New Point(4, 147)
+        lblStartTime.Location = New Point(4, 108)
         lblStartTime.Name = "lblStartTime"
-        lblStartTime.Size = New Size(80, 20)
+        lblStartTime.Size = New Size(63, 15)
         lblStartTime.TabIndex = 18
         lblStartTime.Text = "Start Time:"
         ' 
         ' tbDesc
         ' 
         tbDesc.Dock = DockStyle.Fill
-        tbDesc.Location = New Point(4, 50)
-        tbDesc.Margin = New Padding(3, 4, 3, 4)
+        tbDesc.Location = New Point(4, 37)
         tbDesc.Multiline = True
         tbDesc.Name = "tbDesc"
-        tbDesc.Size = New Size(372, 80)
+        tbDesc.Size = New Size(323, 59)
         tbDesc.TabIndex = 4
         tbDesc.Text = "<Desc>"
         ' 
         ' tbINC
         ' 
         tbINC.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbINC.Location = New Point(4, 9)
-        tbINC.Margin = New Padding(3, 4, 3, 4)
+        tbINC.Location = New Point(4, 5)
         tbINC.Name = "tbINC"
-        tbINC.Size = New Size(372, 27)
+        tbINC.Size = New Size(323, 23)
         tbINC.TabIndex = 3
         tbINC.Text = "<INC #>"
         ' 
@@ -520,37 +499,35 @@ Partial Class Form1
         ' 
         TableLayoutPanel2.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel2.ColumnCount = 1
-        TableLayoutPanel2.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        TableLayoutPanel2.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         TableLayoutPanel2.Controls.Add(TableLayoutPanel3, 0, 0)
         TableLayoutPanel2.Controls.Add(TableLayoutPanel6, 0, 1)
         TableLayoutPanel2.Dock = DockStyle.Fill
-        TableLayoutPanel2.Location = New Point(3, 249)
-        TableLayoutPanel2.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel2.Location = New Point(3, 186)
         TableLayoutPanel2.Name = "TableLayoutPanel2"
         TableLayoutPanel2.RowCount = 2
-        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Absolute, 53.0F))
-        TableLayoutPanel2.Size = New Size(705, 727)
+        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel2.RowStyles.Add(New RowStyle(SizeType.Absolute, 40F))
+        TableLayoutPanel2.Size = New Size(616, 546)
         TableLayoutPanel2.TabIndex = 1
         ' 
         ' TableLayoutPanel3
         ' 
         TableLayoutPanel3.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel3.ColumnCount = 2
-        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 80.0F))
+        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel3.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 80F))
         TableLayoutPanel3.Controls.Add(lblBusinessImpact, 0, 0)
         TableLayoutPanel3.Controls.Add(lblFindings, 0, 1)
         TableLayoutPanel3.Controls.Add(pnlFindings, 1, 1)
         TableLayoutPanel3.Controls.Add(rtbBusinessImpact, 1, 0)
         TableLayoutPanel3.Dock = DockStyle.Fill
-        TableLayoutPanel3.Location = New Point(4, 5)
-        TableLayoutPanel3.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel3.Location = New Point(4, 4)
         TableLayoutPanel3.Name = "TableLayoutPanel3"
         TableLayoutPanel3.RowCount = 2
-        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 80.0F))
-        TableLayoutPanel3.Size = New Size(697, 663)
+        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 20F))
+        TableLayoutPanel3.RowStyles.Add(New RowStyle(SizeType.Percent, 80F))
+        TableLayoutPanel3.Size = New Size(608, 497)
         TableLayoutPanel3.TabIndex = 0
         ' 
         ' lblBusinessImpact
@@ -558,9 +535,9 @@ Partial Class Form1
         lblBusinessImpact.Anchor = AnchorStyles.None
         lblBusinessImpact.AutoSize = True
         lblBusinessImpact.Font = New Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        lblBusinessImpact.Location = New Point(30, 44)
+        lblBusinessImpact.Location = New Point(10, 41)
         lblBusinessImpact.Name = "lblBusinessImpact"
-        lblBusinessImpact.Size = New Size(79, 46)
+        lblBusinessImpact.Size = New Size(103, 17)
         lblBusinessImpact.TabIndex = 17
         lblBusinessImpact.Text = "Business Impact:"
         ' 
@@ -569,9 +546,9 @@ Partial Class Form1
         lblFindings.Anchor = AnchorStyles.None
         lblFindings.AutoSize = True
         lblFindings.Font = New Font("Segoe UI Light", 9.75F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        lblFindings.Location = New Point(4, 386)
+        lblFindings.Location = New Point(11, 289)
         lblFindings.Name = "lblFindings"
-        lblFindings.Size = New Size(132, 23)
+        lblFindings.Size = New Size(101, 17)
         lblFindings.TabIndex = 18
         lblFindings.Text = "Findings / Notes:"
         ' 
@@ -581,10 +558,9 @@ Partial Class Form1
         pnlFindings.BackgroundImage = My.Resources.Resources.bg_texture
         pnlFindings.Controls.Add(tlpFindings)
         pnlFindings.Dock = DockStyle.Fill
-        pnlFindings.Location = New Point(143, 138)
-        pnlFindings.Margin = New Padding(3, 4, 3, 4)
+        pnlFindings.Location = New Point(126, 103)
         pnlFindings.Name = "pnlFindings"
-        pnlFindings.Size = New Size(550, 520)
+        pnlFindings.Size = New Size(478, 390)
         pnlFindings.TabIndex = 19
         ' 
         ' tlpFindings
@@ -592,56 +568,52 @@ Partial Class Form1
         tlpFindings.AutoSizeMode = AutoSizeMode.GrowAndShrink
         tlpFindings.BackgroundImage = My.Resources.Resources.bg_texture
         tlpFindings.ColumnCount = 2
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
-        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 183.0F))
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
+        tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 160F))
         tlpFindings.Dock = DockStyle.Top
         tlpFindings.Location = New Point(0, 0)
-        tlpFindings.Margin = New Padding(3, 4, 3, 4)
         tlpFindings.Name = "tlpFindings"
         tlpFindings.RowCount = 1
-        tlpFindings.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        tlpFindings.Size = New Size(550, 41)
+        tlpFindings.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        tlpFindings.Size = New Size(478, 31)
         tlpFindings.TabIndex = 0
         ' 
         ' rtbBusinessImpact
         ' 
         rtbBusinessImpact.Dock = DockStyle.Fill
-        rtbBusinessImpact.Location = New Point(143, 5)
-        rtbBusinessImpact.Margin = New Padding(3, 4, 3, 4)
+        rtbBusinessImpact.Location = New Point(126, 4)
         rtbBusinessImpact.Name = "rtbBusinessImpact"
-        rtbBusinessImpact.Size = New Size(550, 124)
+        rtbBusinessImpact.Size = New Size(478, 92)
         rtbBusinessImpact.TabIndex = 20
         rtbBusinessImpact.Text = ""
         ' 
         ' TableLayoutPanel6
         ' 
         TableLayoutPanel6.ColumnCount = 5
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
-        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
+        TableLayoutPanel6.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20F))
         TableLayoutPanel6.Controls.Add(btnClear, 0, 0)
         TableLayoutPanel6.Controls.Add(btnFindings, 4, 0)
         TableLayoutPanel6.Controls.Add(btnBusinessImpact, 3, 0)
         TableLayoutPanel6.Controls.Add(btnPromoted, 2, 0)
         TableLayoutPanel6.Controls.Add(btnPrio, 1, 0)
         TableLayoutPanel6.Dock = DockStyle.Fill
-        TableLayoutPanel6.Location = New Point(4, 677)
-        TableLayoutPanel6.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel6.Location = New Point(4, 508)
         TableLayoutPanel6.Name = "TableLayoutPanel6"
         TableLayoutPanel6.RowCount = 1
-        TableLayoutPanel6.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
-        TableLayoutPanel6.Size = New Size(697, 45)
+        TableLayoutPanel6.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+        TableLayoutPanel6.Size = New Size(608, 34)
         TableLayoutPanel6.TabIndex = 1
         ' 
         ' btnClear
         ' 
         btnClear.Anchor = AnchorStyles.None
-        btnClear.Location = New Point(26, 7)
-        btnClear.Margin = New Padding(3, 4, 3, 4)
+        btnClear.Location = New Point(23, 5)
         btnClear.Name = "btnClear"
-        btnClear.Size = New Size(86, 31)
+        btnClear.Size = New Size(75, 23)
         btnClear.TabIndex = 4
         btnClear.Text = "Clear/Reset"
         btnClear.UseVisualStyleBackColor = True
@@ -649,10 +621,9 @@ Partial Class Form1
         ' btnFindings
         ' 
         btnFindings.Anchor = AnchorStyles.None
-        btnFindings.Location = New Point(573, 7)
-        btnFindings.Margin = New Padding(3, 4, 3, 4)
+        btnFindings.Location = New Point(499, 5)
         btnFindings.Name = "btnFindings"
-        btnFindings.Size = New Size(106, 31)
+        btnFindings.Size = New Size(93, 23)
         btnFindings.TabIndex = 3
         btnFindings.Text = "Add Findings"
         btnFindings.UseVisualStyleBackColor = True
@@ -660,10 +631,9 @@ Partial Class Form1
         ' btnBusinessImpact
         ' 
         btnBusinessImpact.Anchor = AnchorStyles.None
-        btnBusinessImpact.Location = New Point(424, 7)
-        btnBusinessImpact.Margin = New Padding(3, 4, 3, 4)
+        btnBusinessImpact.Location = New Point(369, 5)
         btnBusinessImpact.Name = "btnBusinessImpact"
-        btnBusinessImpact.Size = New Size(125, 31)
+        btnBusinessImpact.Size = New Size(109, 23)
         btnBusinessImpact.TabIndex = 2
         btnBusinessImpact.Text = "Add/Edit Impact"
         btnBusinessImpact.UseVisualStyleBackColor = True
@@ -671,10 +641,9 @@ Partial Class Form1
         ' btnPromoted
         ' 
         btnPromoted.Anchor = AnchorStyles.None
-        btnPromoted.Location = New Point(304, 7)
-        btnPromoted.Margin = New Padding(3, 4, 3, 4)
+        btnPromoted.Location = New Point(265, 5)
         btnPromoted.Name = "btnPromoted"
-        btnPromoted.Size = New Size(86, 31)
+        btnPromoted.Size = New Size(75, 23)
         btnPromoted.TabIndex = 1
         btnPromoted.Text = "Promoted"
         btnPromoted.UseVisualStyleBackColor = True
@@ -682,10 +651,9 @@ Partial Class Form1
         ' btnPrio
         ' 
         btnPrio.Anchor = AnchorStyles.None
-        btnPrio.Location = New Point(165, 7)
-        btnPrio.Margin = New Padding(3, 4, 3, 4)
+        btnPrio.Location = New Point(144, 5)
         btnPrio.Name = "btnPrio"
-        btnPrio.Size = New Size(86, 31)
+        btnPrio.Size = New Size(75, 23)
         btnPrio.TabIndex = 0
         btnPrio.Text = "Raise to P1"
         btnPrio.UseVisualStyleBackColor = True
@@ -694,9 +662,9 @@ Partial Class Form1
         ' 
         TableLayoutPanel4.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single
         TableLayoutPanel4.ColumnCount = 3
-        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
         TableLayoutPanel4.Controls.Add(lblCCEngagementDurationTimer, 2, 3)
         TableLayoutPanel4.Controls.Add(lblIssueDurationTimer, 2, 1)
         TableLayoutPanel4.Controls.Add(lblIssueDuration, 2, 0)
@@ -710,25 +678,24 @@ Partial Class Form1
         TableLayoutPanel4.Controls.Add(lblCCEngagementDuration, 2, 2)
         TableLayoutPanel4.Controls.Add(lblCommander, 0, 0)
         TableLayoutPanel4.Dock = DockStyle.Fill
-        TableLayoutPanel4.Location = New Point(714, 4)
-        TableLayoutPanel4.Margin = New Padding(3, 4, 3, 4)
+        TableLayoutPanel4.Location = New Point(625, 3)
         TableLayoutPanel4.Name = "TableLayoutPanel4"
         TableLayoutPanel4.RowCount = 4
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
-        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Absolute, 27.0F))
-        TableLayoutPanel4.Size = New Size(706, 237)
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Percent, 25F))
+        TableLayoutPanel4.RowStyles.Add(New RowStyle(SizeType.Absolute, 20F))
+        TableLayoutPanel4.Size = New Size(616, 177)
         TableLayoutPanel4.TabIndex = 2
         ' 
         ' lblCCEngagementDurationTimer
         ' 
         lblCCEngagementDurationTimer.Anchor = AnchorStyles.None
         lblCCEngagementDurationTimer.AutoSize = True
-        lblCCEngagementDurationTimer.Location = New Point(389, 197)
+        lblCCEngagementDurationTimer.Location = New Point(350, 147)
         lblCCEngagementDurationTimer.Name = "lblCCEngagementDurationTimer"
-        lblCCEngagementDurationTimer.Size = New Size(279, 20)
+        lblCCEngagementDurationTimer.Size = New Size(223, 15)
         lblCCEngagementDurationTimer.TabIndex = 19
         lblCCEngagementDurationTimer.Text = "<CC Engagement Duration Placeholder>"
         ' 
@@ -736,9 +703,9 @@ Partial Class Form1
         ' 
         lblIssueDurationTimer.Anchor = AnchorStyles.None
         lblIssueDurationTimer.AutoSize = True
-        lblIssueDurationTimer.Location = New Point(426, 79)
+        lblIssueDurationTimer.Location = New Point(380, 59)
         lblIssueDurationTimer.Name = "lblIssueDurationTimer"
-        lblIssueDurationTimer.Size = New Size(205, 20)
+        lblIssueDurationTimer.Size = New Size(163, 15)
         lblIssueDurationTimer.TabIndex = 18
         lblIssueDurationTimer.Text = "<Issue Duration Placeholder>"
         ' 
@@ -746,55 +713,51 @@ Partial Class Form1
         ' 
         lblIssueDuration.Anchor = AnchorStyles.None
         lblIssueDuration.AutoSize = True
-        lblIssueDuration.Location = New Point(476, 20)
+        lblIssueDuration.Location = New Point(419, 15)
         lblIssueDuration.Name = "lblIssueDuration"
-        lblIssueDuration.Size = New Size(106, 20)
+        lblIssueDuration.Size = New Size(85, 15)
         lblIssueDuration.TabIndex = 16
         lblIssueDuration.Text = "Issue Duration:"
         ' 
         ' tbTechLead
         ' 
         tbTechLead.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbTechLead.Location = New Point(180, 193)
-        tbTechLead.Margin = New Padding(3, 4, 3, 4)
+        tbTechLead.Location = New Point(158, 143)
         tbTechLead.Name = "tbTechLead"
-        tbTechLead.Size = New Size(169, 27)
+        tbTechLead.Size = New Size(147, 23)
         tbTechLead.TabIndex = 11
         ' 
         ' tbLogisticsLead
         ' 
         tbLogisticsLead.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbLogisticsLead.Location = New Point(180, 134)
-        tbLogisticsLead.Margin = New Padding(3, 4, 3, 4)
+        tbLogisticsLead.Location = New Point(158, 99)
         tbLogisticsLead.Name = "tbLogisticsLead"
-        tbLogisticsLead.Size = New Size(169, 27)
+        tbLogisticsLead.Size = New Size(147, 23)
         tbLogisticsLead.TabIndex = 8
         ' 
         ' tbCommsLead
         ' 
         tbCommsLead.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbCommsLead.Location = New Point(180, 75)
-        tbCommsLead.Margin = New Padding(3, 4, 3, 4)
+        tbCommsLead.Location = New Point(158, 55)
         tbCommsLead.Name = "tbCommsLead"
-        tbCommsLead.Size = New Size(169, 27)
+        tbCommsLead.Size = New Size(147, 23)
         tbCommsLead.TabIndex = 5
         ' 
         ' tbCommander
         ' 
         tbCommander.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-        tbCommander.Location = New Point(180, 16)
-        tbCommander.Margin = New Padding(3, 4, 3, 4)
+        tbCommander.Location = New Point(158, 11)
         tbCommander.Name = "tbCommander"
-        tbCommander.Size = New Size(169, 27)
+        tbCommander.Size = New Size(147, 23)
         tbCommander.TabIndex = 2
         ' 
         ' lblCommsLead
         ' 
         lblCommsLead.Anchor = AnchorStyles.Left
         lblCommsLead.AutoSize = True
-        lblCommsLead.Location = New Point(4, 79)
+        lblCommsLead.Location = New Point(4, 59)
         lblCommsLead.Name = "lblCommsLead"
-        lblCommsLead.Size = New Size(159, 20)
+        lblCommsLead.Size = New Size(130, 15)
         lblCommsLead.TabIndex = 13
         lblCommsLead.Text = "Communications Lead:"
         ' 
@@ -802,9 +765,9 @@ Partial Class Form1
         ' 
         lblLogisticsLead.Anchor = AnchorStyles.Left
         lblLogisticsLead.AutoSize = True
-        lblLogisticsLead.Location = New Point(4, 138)
+        lblLogisticsLead.Location = New Point(4, 103)
         lblLogisticsLead.Name = "lblLogisticsLead"
-        lblLogisticsLead.Size = New Size(105, 20)
+        lblLogisticsLead.Size = New Size(84, 15)
         lblLogisticsLead.TabIndex = 14
         lblLogisticsLead.Text = "Logistics Lead:"
         ' 
@@ -812,9 +775,9 @@ Partial Class Form1
         ' 
         lblTechnicalLead.Anchor = AnchorStyles.Left
         lblTechnicalLead.AutoSize = True
-        lblTechnicalLead.Location = New Point(4, 197)
+        lblTechnicalLead.Location = New Point(4, 147)
         lblTechnicalLead.Name = "lblTechnicalLead"
-        lblTechnicalLead.Size = New Size(102, 20)
+        lblTechnicalLead.Size = New Size(81, 15)
         lblTechnicalLead.TabIndex = 15
         lblTechnicalLead.Text = "TechnicalLead"
         ' 
@@ -822,9 +785,9 @@ Partial Class Form1
         ' 
         lblCCEngagementDuration.Anchor = AnchorStyles.None
         lblCCEngagementDuration.AutoSize = True
-        lblCCEngagementDuration.Location = New Point(439, 138)
+        lblCCEngagementDuration.Location = New Point(389, 103)
         lblCCEngagementDuration.Name = "lblCCEngagementDuration"
-        lblCCEngagementDuration.Size = New Size(180, 20)
+        lblCCEngagementDuration.Size = New Size(145, 15)
         lblCCEngagementDuration.TabIndex = 17
         lblCCEngagementDuration.Text = "CC Engagement Duration:"
         ' 
@@ -832,9 +795,9 @@ Partial Class Form1
         ' 
         lblCommander.Anchor = AnchorStyles.Left
         lblCommander.AutoSize = True
-        lblCommander.Location = New Point(4, 20)
+        lblCommander.Location = New Point(4, 15)
         lblCommander.Name = "lblCommander"
-        lblCommander.Size = New Size(151, 20)
+        lblCommander.Size = New Size(123, 15)
         lblCommander.TabIndex = 12
         lblCommander.Text = "Incident Commander:"
         ' 
@@ -847,26 +810,24 @@ Partial Class Form1
         ' 
         ' Form1
         ' 
-        AutoScaleDimensions = New SizeF(8.0F, 20.0F)
+        AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        ClientSize = New Size(1429, 988)
+        ClientSize = New Size(1250, 741)
         Controls.Add(tlpMain)
         Icon = CType(resources.GetObject("$this.Icon"), Icon)
-        Margin = New Padding(3, 4, 3, 4)
         Name = "Form1"
         Text = "LiveView Console"
         tlpMain.ResumeLayout(False)
         tlpInner.ResumeLayout(False)
         TableLayoutPanel5.ResumeLayout(False)
         TableLayoutPanel8.ResumeLayout(False)
+        TableLayoutPanel13.ResumeLayout(False)
+        TableLayoutPanel14.ResumeLayout(False)
         pnlActionItemsB.ResumeLayout(False)
         pnlActionItemsB.PerformLayout()
         TableLayoutPanel10.ResumeLayout(False)
         pnlTeamEngaged.ResumeLayout(False)
         pnlTeamEngaged.PerformLayout()
-        TableLayoutPanel11.ResumeLayout(False)
-        TableLayoutPanel11.PerformLayout()
-        TableLayoutPanel12.ResumeLayout(False)
         TableLayoutPanel9.ResumeLayout(False)
         TableLayoutPanel1.ResumeLayout(False)
         picboxPrio.ResumeLayout(False)
@@ -937,10 +898,10 @@ Partial Class Form1
     Friend WithEvents btnExport As Button
     Friend WithEvents btnOpen As Button
     Friend WithEvents btnClear As Button
-    Friend WithEvents TableLayoutPanel11 As TableLayoutPanel
-    Friend WithEvents TableLayoutPanel12 As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel13 As TableLayoutPanel
+    Friend WithEvents TableLayoutPanel14 As TableLayoutPanel
     Friend WithEvents btnChangeScrubAdd As Button
     Friend WithEvents btnChangeScrubEdit As Button
-    Friend WithEvents lblChangeScrub As Label
+    Friend WithEvents pnlChangeScrubHost As Panel
 
 End Class

@@ -858,12 +858,10 @@ Public Class Form1
         lblTechnicalLead.Tag = "header"
         lblIssueDuration.Tag = "header"
         lblCCEngagementDuration.Tag = "header"
-        lblChangeScrub.Tag = "header"
+        'lblChangeScrub.Tag = "header"
 
         lblBusinessImpact.Tag = "header_2"
         lblFindings.Tag = "header_2"
-
-
 
         Timer1.Interval = 100
         Timer1.Enabled = True
@@ -872,6 +870,8 @@ Public Class Form1
 
         ApplyLabelStyles(10, False)  ' global normal labels
         StyleHeaderLabels()          ' optional for header labels
+
+
 
 
 
@@ -1465,8 +1465,8 @@ Public Class Form1
 
         ' Optional: F4 opens the picker (like many date editors)
         AddHandler te2_TimeTB.KeyDown, Sub(s, e)
-                                                If e.KeyCode = Keys.F4 Then
-                                                    e.SuppressKeyPress = True
+                                           If e.KeyCode = Keys.F4 Then
+                                               e.SuppressKeyPress = True
                                                ShowDateTimeDialogFor(te2_TimeTB)
                                            End If
                                        End Sub
@@ -1567,7 +1567,149 @@ Public Class Form1
     ' --------- CHANGE SCRUB: DATA MODEL + STATE ---------
 
     ' Model representing one row in the Change Scrub table
+
+
+    Private pnlChangeScrub As Panel
+    Private tlpChangeScrub As TableLayoutPanel
+
+
+    Private Sub EnsureChangeScrubControlsCreated()
+        ' If you have a placeholder container on the form (e.g., a Panel named pnlChangeScrubHost),
+        ' use it; otherwise we’ll fall back to the form itself.
+        Dim host As Control = Me.Controls.Find("pnlChangeScrubHost", True).FirstOrDefault()
+        If host Is Nothing Then host = Me
+
+        If pnlChangeScrub Is Nothing Then
+            pnlChangeScrub = New Panel() With {
+            .Name = "pnlChangeScrub",
+            .Dock = DockStyle.Fill,
+            .AutoScroll = True,
+            .BorderStyle = BorderStyle.None
+        }
+            host.Controls.Add(pnlChangeScrub)
+            pnlChangeScrub.BringToFront()
+        End If
+
+        If tlpChangeScrub Is Nothing Then
+            tlpChangeScrub = New TableLayoutPanel() With {
+            .Name = "tlpChangeScrub",
+            .Dock = DockStyle.Top,          ' top so the panel scrolls vertically
+            .AutoSize = False,              ' <<< IMPORTANT: let it take host width
+            .AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            .CellBorderStyle = TableLayoutPanelCellBorderStyle.Single,
+            .GrowStyle = TableLayoutPanelGrowStyle.AddRows,
+            .Margin = New Padding(0),
+            .Padding = New Padding(0)
+        }
+            pnlChangeScrub.Controls.Add(tlpChangeScrub)
+
+            ' Keep TLP width equal to visible viewport of the host panel
+            tlpChangeScrub.Width = pnlChangeScrub.ClientSize.Width
+            AddHandler pnlChangeScrub.Resize,
+            Sub()
+                tlpChangeScrub.Width = pnlChangeScrub.ClientSize.Width
+            End Sub
+        End If
+    End Sub
+
+
+
+    Private Sub InitChangeScrubSelectionTable()
+        If tlpChangeScrub Is Nothing Then Return
+
+        tlpChangeScrub.SuspendLayout()
+
+        ResetTable(tlpChangeScrub)
+
+        ' 6 columns: Number, Short Description, Type, State, Planned Start, Planned End
+        tlpChangeScrub.ColumnCount = 6
+        tlpChangeScrub.ColumnStyles.Clear()
+
+        ' Percent widths (sum ~100)
+        tlpChangeScrub.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 12.0F)) ' Number
+        tlpChangeScrub.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 38.0F)) ' Short Description
+        tlpChangeScrub.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' Type
+        tlpChangeScrub.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 10.0F)) ' State
+        tlpChangeScrub.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 15.0F)) ' Planned Start
+        tlpChangeScrub.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 15.0F)) ' Planned End
+
+        ' Header row
+        tlpChangeScrub.RowCount = 1
+        tlpChangeScrub.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+        Dim headers = {
+        "Number", "Short Description", "Type", "State", "Planned Start", "Planned End"
+    }
+
+        For c As Integer = 0 To headers.Length - 1
+            Dim hdr As New Label() With {
+            .Text = headers(c),
+            .AutoSize = False,                         ' <<< IMPORTANT
+            .Dock = DockStyle.Fill,                    ' <<< IMPORTANT
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Margin = New Padding(6, 3, 6, 3),
+            .Font = New Font(Me.Font, FontStyle.Bold)
+        }
+            tlpChangeScrub.Controls.Add(hdr, c, 0)
+        Next
+
+        tlpChangeScrub.ResumeLayout(performLayout:=True)
+    End Sub
+
+
+
+
+
+
+    Public Sub RenderChangeScrubSelectionToPanel(selected As IList(Of ChangeScrubRow))
+        If tlpChangeScrub Is Nothing Then Return
+
+        tlpChangeScrub.SuspendLayout()
+
+        InitChangeScrubSelectionTable()
+
+        If selected Is Nothing OrElse selected.Count = 0 Then
+            tlpChangeScrub.ResumeLayout(performLayout:=True)
+            pnlChangeScrub?.PerformLayout()
+            pnlChangeScrub?.Refresh()
+            Return
+        End If
+
+        For Each r In selected
+            Dim visualRow = tlpChangeScrub.RowCount
+            tlpChangeScrub.RowCount += 1
+            tlpChangeScrub.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+
+            Dim cells As String() = {
+            r.Number, r.ShortDescription, r.Type, r.State, r.PlannedStart, r.PlannedEnd
+        }
+
+            For c As Integer = 0 To cells.Length - 1
+                Dim lbl As New Label() With {
+                .Text = If(cells(c), String.Empty),
+                .AutoSize = False,                      ' <<< IMPORTANT
+                .Dock = DockStyle.Fill,                 ' <<< IMPORTANT
+                .TextAlign = ContentAlignment.MiddleLeft,
+                .Margin = New Padding(6, 3, 6, 3)
+            }
+                tlpChangeScrub.Controls.Add(lbl, c, visualRow)
+            Next
+        Next
+
+        tlpChangeScrub.ResumeLayout(performLayout:=True)
+        pnlChangeScrub?.PerformLayout()
+        pnlChangeScrub?.BringToFront()
+        pnlChangeScrub?.Refresh()
+    End Sub
+
+
+
+
+
+
+
     Public Class ChangeScrubRow
+
         Public Property Number As String
         Public Property ShortDescription As String
         Public Property Approval As String
@@ -1813,11 +1955,16 @@ Public Class Form1
             .Margin = New Padding(6, 3, 3, 3),
             .Enabled = interactive   ' read-only in Paste popup, interactive in Edit popup
         }
+
             If interactive Then
                 AddHandler chk.CheckedChanged, Sub(sender, e)
                                                    row.Selected = DirectCast(sender, CheckBox).Checked
+                                                   Dim liveSelected = _changeScrubRows.Where(Function(x) x.Selected).ToList()
+                                                   Debug.WriteLine($"Selected now = {liveSelected.Count}")
+                                                   RenderChangeScrubSelectionToPanel(liveSelected)
                                                End Sub
             End If
+
 
             tlp.Controls.Add(chk, CHANGE_HEADERS.Length, visualRow)
         Next
@@ -1912,9 +2059,9 @@ Public Class Form1
 
         ' Use whatever is already in memory (imported from Excel or pasted).
         ' Only fall back to disk if memory is empty.
-        If _changeScrubRows Is Nothing OrElse _changeScrubRows.Count = 0 Then
-            _changeScrubRows = LoadChangeScrubFromDisk()
-        End If
+        'If _changeScrubRows Is Nothing OrElse _changeScrubRows.Count = 0 Then
+        ' _changeScrubRows = LoadChangeScrubFromDisk()
+        'End If
 
 
         Using dlg As New Form()
@@ -1949,12 +2096,15 @@ Public Class Form1
                                                 MessageBox.Show("Saved.", "Change Scrub", MessageBoxButtons.OK, MessageBoxIcon.Information)
                                             End Sub
 
+
             AddHandler btnSave.Click, Sub(sender, e)
-                                          ' Collect selected rows for later use
                                           _changeScrubSelected = _changeScrubRows.Where(Function(r) r.Selected).ToList()
+                                          ' Final refresh after OK:
+                                          RenderChangeScrubSelectionToPanel(_changeScrubSelected)
                                           dlg.DialogResult = DialogResult.OK
                                           dlg.Close()
                                       End Sub
+
 
             dlg.AcceptButton = btnSave
             dlg.CancelButton = btnCancel
@@ -1967,18 +2117,18 @@ Public Class Form1
 
 
     ' ADD (Paste -> Preview -> Save)
-    Private Sub btnChangeScrubAdd_Click(sender As Object, e As EventArgs) Handles btnChangeScrubAdd.Click
-        ShowChangeScrubPasteDialog()
-    End Sub
+    'Private Sub btnChangeScrubAdd_Click(sender As Object, e As EventArgs)
+    '    ShowChangeScrubPasteDialog()
+    'End Sub
 
-    ' EDIT (Interactive checkboxes -> return selected rows)
-    Private Sub btnChangeScrubEdit_Click(sender As Object, e As EventArgs) Handles btnChangeScrubEdit.Click
-        ShowChangeScrubEditDialog()
+    '' EDIT (Interactive checkboxes -> return selected rows)
+    'Private Sub btnChangeScrubEdit_Click(sender As Object, e As EventArgs)
+    '    ShowChangeScrubEditDialog()
 
-        ' Example: after closing, _changeScrubSelected now contains the checked rows
-        ' You can now display them somewhere else:
-        ' RenderChangeScrubSelectionToPanel(_changeScrubSelected)
-    End Sub
+    '    ' Example: after closing, _changeScrubSelected now contains the checked rows
+    '    ' You can now display them somewhere else:
+    '    ' RenderChangeScrubSelectionToPanel(_changeScrubSelected)
+    'End Sub
 
 
 
@@ -2320,6 +2470,18 @@ Public Class Form1
             pnlFindings.ScrollControlIntoView(currentInputBox)
             currentInputBox.Focus()
         End If
+
+
+        'Change Scrub Section
+        EnsureChangeScrubControlsCreated()   ' section 1A – skip if using Designer
+        InitChangeScrubSelectionTable()
+
+        ' If there are already selected rows in memory, render them now:
+        If _changeScrubSelected IsNot Nothing AndAlso _changeScrubSelected.Count > 0 Then
+            RenderChangeScrubSelectionToPanel(_changeScrubSelected)
+        End If
+
+
     End Sub
 
     Private Sub btnClear_Click(sender As Object, e As EventArgs) Handles btnClear.Click
@@ -2329,6 +2491,11 @@ Public Class Form1
         ResetToInitialState()
     End Sub
 
+    Private Sub btnChangeScrubAdd_Click(sender As Object, e As EventArgs) Handles btnChangeScrubAdd.Click
+        ShowChangeScrubPasteDialog()
+    End Sub
 
-
+    Private Sub btnChangeScrubEdit_Click(sender As Object, e As EventArgs) Handles btnChangeScrubEdit.Click
+        ShowChangeScrubEditDialog()
+    End Sub
 End Class
