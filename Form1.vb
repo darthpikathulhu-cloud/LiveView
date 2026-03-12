@@ -344,6 +344,16 @@ Module ExportImport
                     Next
 
                     f._changeScrubRows = res
+
+
+                    If f._changeScrubRows IsNot Nothing Then
+                        Dim selected = f._changeScrubRows.Where(Function(r) r.Selected).ToList()
+                        If selected.Count > 0 Then
+                            f._changeScrubSelected = selected
+                            f.RenderChangeScrubSelectionToPanel(selected)
+                        End If
+                    End If
+
                 End If
             End If
 
@@ -461,6 +471,8 @@ Module ExportImport
                     vals(c) = DirectCast(ctrl, TextBox).Text
                 ElseIf TypeOf ctrl Is Label Then
                     vals(c) = DirectCast(ctrl, Label).Text
+                ElseIf TypeOf ctrl Is ComboBox Then
+                    vals(c) = DirectCast(ctrl, ComboBox).Text
                 Else
                     vals(c) = ""
                 End If
@@ -619,17 +631,36 @@ Module ExportImport
                 Dim raw As String = If(c < row.Length, row(c), String.Empty)
                 Dim display As String = If(c = 2 OrElse c = 3, NormalizeTs(raw), raw)
 
-                Dim tb As New TextBox() With {
+
+
+                If c = 4 Then
+                    ' NEW: Status/Reason imports as ComboBox (retains dropdown options)
+                    Dim cb As ComboBox = f.CreateStatusReasonCombo_B(display)
+
+                    ' If you want imported rows editable:
+                    cb.Enabled = True
+
+                    ' If you want imported rows locked (view-only) but still shown as dropdown:
+                    ' cb.Enabled = False
+
+                    f.tlpActionItemsB.Controls.Add(cb, c, r)
+
+                Else
+
+                    Dim tb As New TextBox() With {
                     .AutoSize = False,
                     .Multiline = False,
                     .Height = 26,
                     .Dock = DockStyle.Fill,
                     .BorderStyle = BorderStyle.None,
                     .Margin = New Padding(2),
-                    .ReadOnly = True,
+                    .ReadOnly = False,
                     .Text = display
                 }
-                f.tlpActionItemsB.Controls.Add(tb, c, r)
+                    f.tlpActionItemsB.Controls.Add(tb, c, r)
+
+                End If
+
             Next
         Next
 
@@ -654,7 +685,7 @@ Module ExportImport
             Dim tbTeam As New TextBox() With {
                 .AutoSize = False, .Multiline = False, .Height = 26,
                 .Dock = DockStyle.Fill, .BorderStyle = BorderStyle.None, .Margin = New Padding(2),
-                .ReadOnly = True, .Text = If(row.Length > 0, row(0), "")
+                .ReadOnly = False, .Text = If(row.Length > 0, row(0), "")
             }
             Dim tbTime As New TextBox() With {
                 .AutoSize = False, .Multiline = False, .Height = 26,
@@ -1320,7 +1351,16 @@ Public Class Form1
     Private aiB_ActionPlan As TextBox
     Private aiB_TimeStarted As TextBox
     Private aiB_ETA As TextBox
-    Private aiB_StatusReason As TextBox
+    Private aiB_StatusReason As ComboBox
+    ' ===== Status/Reason Dropdown Options (EASY TO EDIT) =====
+    Private Shared ReadOnly AI_B_STATUS_OPTIONS As String() = {
+    "In Progress",
+    "Completed",
+    "Skipped/Cancelled",
+    "No Longer Needed",
+    "Other"
+    }
+
 
     'Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
     ' start with one blank row
@@ -1392,7 +1432,16 @@ Public Class Form1
         aiB_ETA.Cursor = Cursors.Hand
 
 
-        aiB_StatusReason = CreateCellTextBox_B()
+
+        aiB_StatusReason = CreateCellComboBox_B(AI_B_STATUS_OPTIONS)
+        AddHandler aiB_StatusReason.SelectedIndexChanged, Sub() HandleStatusOtherSelection_B(aiB_StatusReason)
+
+
+
+
+
+
+
 
         ' (Optional) Pre-fill Time Started with current local time in a readable format
         ' aiB_TimeStarted.Text = DateTime.Now.ToString("yyyy/MM/dd hh:mm tt")
@@ -1479,6 +1528,109 @@ Public Class Form1
         }
     End Function
 
+
+
+
+    ' Creates a Status/Reason combobox and ensures the imported value is present + selected.
+    Public Function CreateStatusReasonCombo_B(importedValue As String) As ComboBox
+        Dim cb As ComboBox = CreateCellComboBox_B(AI_B_STATUS_OPTIONS)
+
+        Dim val As String = If(importedValue, String.Empty).Trim()
+        If val.Length = 0 Then
+            cb.SelectedIndex = -1
+            Return cb
+        End If
+
+        ' If not in list, add it (insert before "Other" if present)
+        Dim exists As Boolean = False
+        For Each obj In cb.Items
+            If String.Equals(CStr(obj), val, StringComparison.OrdinalIgnoreCase) Then
+                exists = True
+                Exit For
+            End If
+        Next
+
+        If Not exists Then
+            Dim otherIndex As Integer = cb.Items.IndexOf("Other")
+            If otherIndex >= 0 Then
+                cb.Items.Insert(otherIndex, val)
+            Else
+                cb.Items.Add(val)
+            End If
+        End If
+
+        cb.SelectedItem = val
+
+        ' Keep your "Other" behavior for edited rows:
+        AddHandler cb.SelectedIndexChanged, Sub() HandleStatusOtherSelection_B(cb)
+
+        Return cb
+    End Function
+
+
+
+
+    Private Function CreateCellComboBox_B(items As IEnumerable(Of String)) As ComboBox
+        Dim cb As New ComboBox() With {
+        .Dock = DockStyle.Fill,
+        .Margin = New Padding(AI_B_MARGIN),
+        .DropDownStyle = ComboBoxStyle.DropDownList,
+        .IntegralHeight = False
+    }
+
+        cb.Items.Clear()
+        For Each it In items
+            cb.Items.Add(it)
+        Next
+
+        Return cb
+    End Function
+
+    Private Sub HandleStatusOtherSelection_B(cb As ComboBox)
+        If cb Is Nothing Then Return
+        If String.Equals(CStr(cb.SelectedItem), "Other", StringComparison.OrdinalIgnoreCase) Then
+            Dim raw As String = Microsoft.VisualBasic.Interaction.InputBox(
+            "Enter custom Status/Reason:",
+            "Other (Status/Reason)",
+            ""
+        )
+
+            raw = If(raw, String.Empty).Trim()
+
+            ' If user cancels or enters blank, revert to no selection and keep focus
+            If raw.Length = 0 Then
+                cb.SelectedIndex = -1
+                cb.Focus()
+                Return
+            End If
+
+            ' If custom value doesn't exist, add it (so it can be re-used easily)
+            Dim exists As Boolean = False
+            For Each obj In cb.Items
+                If String.Equals(CStr(obj), raw, StringComparison.OrdinalIgnoreCase) Then
+                    exists = True
+                    Exit For
+                End If
+            Next
+
+            If Not exists Then
+                ' Insert before "Other" to keep "Other" at the end (optional)
+                Dim otherIndex As Integer = cb.Items.IndexOf("Other")
+                If otherIndex >= 0 Then
+                    cb.Items.Insert(otherIndex, raw)
+                Else
+                    cb.Items.Add(raw)
+                End If
+            End If
+
+            cb.SelectedItem = raw
+        End If
+    End Sub
+
+
+
+
+
     ' Optional: Press Enter in Action Plan to submit (Shift+Enter would be newline if Multiline=True)
     Private Sub AI_B_SubmitOnEnter(sender As Object, e As KeyEventArgs)
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
@@ -1499,7 +1651,7 @@ Public Class Form1
         If Not ValidateRow_B(aiB_ActionPlan, "Action Plan") Then Exit Sub
         If Not ValidateTimestampRequired_B(aiB_TimeStarted, "Time Started") Then Exit Sub
         If Not ValidateTimestampRequired_B(aiB_ETA, "ETA") Then Exit Sub
-        If Not ValidateRow_B(aiB_StatusReason, "Status/Reason") Then Exit Sub
+        If Not ValidateStatusReason_B(aiB_StatusReason, "Status/Reason") Then Exit Sub
 
         FreezeCurrentRow_ActionItems_B()
         AddInputRow_ActionItems_B()
@@ -1519,7 +1671,21 @@ Public Class Form1
         Return True
     End Function
 
+    Private Function ValidateStatusReason_B(cb As ComboBox, fieldName As String) As Boolean
+        If cb Is Nothing Then Return False
 
+        Dim val As String = If(cb.Text, String.Empty).Trim()
+        If val.Length = 0 Then
+            MessageBox.Show($"Please select a value for '{fieldName}'.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+            cb.Focus()
+            Return False
+        End If
+
+        Return True
+    End Function
 
 
     Private Function ValidateTimestampRequired_B(tb As TextBox, fieldName As String) As Boolean
@@ -1556,10 +1722,10 @@ Public Class Form1
 
         tlpActionItemsB.SuspendLayout()
 
-        MakeReadOnly_B(aiB_Team)
-        MakeReadOnly_B(aiB_ActionPlan)
+        'MakeReadOnly_B(aiB_Team)
+        'MakeReadOnly_B(aiB_ActionPlan)
         MakeReadOnly_B(aiB_TimeStarted)
-        MakeReadOnly_B(aiB_ETA)
+        'MakeReadOnly_B(aiB_ETA)
         'MakeReadOnly_B(aiB_StatusReason)
 
         ' Clear current references so a fresh row can be tracked

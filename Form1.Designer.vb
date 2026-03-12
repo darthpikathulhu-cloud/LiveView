@@ -236,7 +236,6 @@ Partial Class Form1
         ' pnlActionItemsB
         ' 
         pnlActionItemsB.AutoScroll = True
-        pnlActionItemsB.BackgroundImage = My.Resources.Resources.bg_texture
         pnlActionItemsB.Controls.Add(tlpActionItemsB)
         pnlActionItemsB.Dock = DockStyle.Fill
         pnlActionItemsB.Location = New Point(4, 4)
@@ -279,7 +278,6 @@ Partial Class Form1
         ' pnlTeamEngaged
         ' 
         pnlTeamEngaged.AutoScroll = True
-        pnlTeamEngaged.BackgroundImage = My.Resources.Resources.bg_texture
         pnlTeamEngaged.Controls.Add(tlpTeamEngaged)
         pnlTeamEngaged.Dock = DockStyle.Fill
         pnlTeamEngaged.Location = New Point(4, 4)
@@ -555,7 +553,6 @@ Partial Class Form1
         ' pnlFindings
         ' 
         pnlFindings.AutoScroll = True
-        pnlFindings.BackgroundImage = My.Resources.Resources.bg_texture
         pnlFindings.Controls.Add(tlpFindings)
         pnlFindings.Dock = DockStyle.Fill
         pnlFindings.Location = New Point(126, 103)
@@ -566,7 +563,6 @@ Partial Class Form1
         ' tlpFindings
         ' 
         tlpFindings.AutoSizeMode = AutoSizeMode.GrowAndShrink
-        tlpFindings.BackgroundImage = My.Resources.Resources.bg_texture
         tlpFindings.ColumnCount = 2
         tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
         tlpFindings.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 160F))
