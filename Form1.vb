@@ -992,6 +992,169 @@ Public Class Form1
 
 
 
+
+    ' ===================== ETA Minutes Popup (NEW, with Preview + Confirm) =====================
+    Private Function TryParseTimestamp(text As String, ByRef dt As DateTime) As Boolean
+        Dim s As String = If(text, String.Empty).Trim()
+        If s.Length = 0 Then Return False
+
+        ' Prefer exact format, then fallback to general parse
+        If DateTime.TryParseExact(s, TS_FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, dt) Then
+            Return True
+        End If
+
+        Return DateTime.TryParse(s, dt)
+    End Function
+
+    Private Function PromptMinutesOther(owner As IWin32Window) As Integer?
+        Dim raw As String = Microsoft.VisualBasic.Interaction.InputBox(
+        "Enter minutes (whole number):",
+        "Other ETA (minutes)",
+        ""
+    )
+
+        raw = If(raw, String.Empty).Trim()
+        If raw.Length = 0 Then Return Nothing
+
+        Dim mins As Integer
+        If Not Integer.TryParse(raw, mins) OrElse mins <= 0 Then
+            MessageBox.Show(owner,
+                        "Please enter a valid positive whole number of minutes.",
+                        "Invalid Minutes",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+            Return Nothing
+        End If
+
+        Return mins
+    End Function
+
+    Private Sub ShowExpectedEtaDialog(timeStartedTb As TextBox, etaTb As TextBox)
+        If timeStartedTb Is Nothing OrElse etaTb Is Nothing Then Return
+
+        ' Normalize Time Started first; invalid values will clear
+        NormalizeDateTextbox(timeStartedTb)
+
+        Dim startDt As DateTime
+        If Not TryParseTimestamp(timeStartedTb.Text, startDt) Then
+            MessageBox.Show(Me,
+                        "Please enter a valid 'Time Started' first (or click Time Started to select a time).",
+                        "Time Started Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+            timeStartedTb.Focus()
+            timeStartedTb.SelectAll()
+            Return
+        End If
+
+        Using dlg As New Form()
+            dlg.Text = "Please Input Expected ETA"
+            dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.MinimizeBox = False
+            dlg.MaximizeBox = False
+            dlg.ShowInTaskbar = False
+            dlg.ClientSize = New Size(520, 190)
+
+            Dim header As New Label() With {
+            .Text = "Please Input Expected ETA",
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 42,
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Padding = New Padding(12, 10, 12, 0),
+            .Font = New Font(Me.Font, FontStyle.Bold)
+        }
+
+            ' Preview line (updates when user clicks a minutes choice)
+            Dim lblPreview As New Label() With {
+            .Text = $"Time Started: {startDt.ToString(TS_FORMAT, CultureInfo.InvariantCulture)} → ETA: —",
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 34,
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Padding = New Padding(12, 0, 12, 0)
+        }
+
+            ' Minutes buttons row
+            Dim pnlButtons As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Top,
+            .FlowDirection = FlowDirection.LeftToRight,
+            .Padding = New Padding(12, 8, 12, 6),
+            .Height = 52,
+            .WrapContents = False
+        }
+
+            Dim btn15 As New Button() With {.Text = "15 mins", .Width = 100, .Height = 34}
+            Dim btn30 As New Button() With {.Text = "30 mins", .Width = 100, .Height = 34}
+            Dim btn60 As New Button() With {.Text = "60 mins", .Width = 100, .Height = 34}
+            Dim btnOther As New Button() With {.Text = "Other", .Width = 100, .Height = 34}
+
+            pnlButtons.Controls.AddRange({btn15, btn30, btn60, btnOther})
+
+            ' Confirm/Cancel row
+            Dim pnlConfirm As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .FlowDirection = FlowDirection.RightToLeft,
+            .Padding = New Padding(12, 6, 12, 12),
+            .WrapContents = False
+        }
+
+            Dim btnConfirm As New Button() With {.Text = "Confirm", .Width = 100, .Height = 34, .Enabled = False}
+            Dim btnCancel As New Button() With {.Text = "Cancel", .Width = 100, .Height = 34, .DialogResult = DialogResult.Cancel}
+
+            pnlConfirm.Controls.AddRange({btnConfirm, btnCancel})
+
+            ' Track selected ETA; only write when Confirm is clicked
+            Dim selectedEta As DateTime? = Nothing
+
+            Dim setPreview As Action(Of Integer) =
+            Sub(mins As Integer)
+                Dim eta As DateTime = startDt.AddMinutes(mins)
+                selectedEta = eta
+                lblPreview.Text = $"Time Started: {startDt.ToString(TS_FORMAT, CultureInfo.InvariantCulture)} → ETA: {eta.ToString(TS_FORMAT, CultureInfo.InvariantCulture)}"
+                btnConfirm.Enabled = True
+                btnConfirm.Focus()
+            End Sub
+
+            AddHandler btn15.Click, Sub() setPreview(15)
+            AddHandler btn30.Click, Sub() setPreview(30)
+            AddHandler btn60.Click, Sub() setPreview(60)
+
+            AddHandler btnOther.Click,
+            Sub()
+                Dim minsOpt = PromptMinutesOther(dlg)
+                If minsOpt.HasValue Then
+                    setPreview(minsOpt.Value)
+                End If
+            End Sub
+
+            AddHandler btnConfirm.Click,
+            Sub()
+                If selectedEta.HasValue Then
+                    etaTb.Text = selectedEta.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+                    dlg.DialogResult = DialogResult.OK
+                    dlg.Close()
+                End If
+            End Sub
+
+            dlg.Controls.Add(pnlConfirm)
+            dlg.Controls.Add(pnlButtons)
+            dlg.Controls.Add(lblPreview)
+            dlg.Controls.Add(header)
+
+            dlg.AcceptButton = btnConfirm        ' Enter confirms (only after a selection)
+            dlg.CancelButton = btnCancel         ' Esc cancels
+
+            dlg.ShowDialog(Me)
+        End Using
+    End Sub
+    ' ===================== /ETA Minutes Popup (NEW) =====================
+
+
+
+
+
     Private Sub btnPromoted_Click(sender As Object, e As EventArgs) Handles btnPromoted.Click
         If showingImage1 Then
             picboxMIState.Image = My.Resources.Proposed_to_MI
@@ -1222,6 +1385,13 @@ Public Class Form1
         aiB_ActionPlan = CreateCellTextBox_B()
         aiB_TimeStarted = CreateCellTextBox_B()
         aiB_ETA = CreateCellTextBox_B()
+
+
+        aiB_ETA.ReadOnly = True
+        aiB_ETA.BackColor = Color.White
+        aiB_ETA.Cursor = Cursors.Hand
+
+
         aiB_StatusReason = CreateCellTextBox_B()
 
         ' (Optional) Pre-fill Time Started with current local time in a readable format
@@ -1235,13 +1405,35 @@ Public Class Form1
         AddHandler aiB_StatusReason.KeyDown, AddressOf AI_B_SubmitOnEnter
 
 
-        ' Add these after creating aiB_TimeStarted and aiB_ETA
-        AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
-        AddHandler aiB_ETA.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
-        'AddHandler aiB_TimeStarted.Enter, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
-        'AddHandler aiB_ETA.Enter, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
+        '' Add these after creating aiB_TimeStarted and aiB_ETA
+        'AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
 
-        ' Optional: F4 opens the picker (like many date editors)
+
+        'AddHandler aiB_ETA.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
+
+
+        '' Optional: F4 opens the picker (like many date editors)
+        'AddHandler aiB_TimeStarted.KeyDown, Sub(s, e)
+        '                                        If e.KeyCode = Keys.F4 Then
+        '                                            e.SuppressKeyPress = True
+        '                                            ShowDateTimeDialogFor(aiB_TimeStarted)
+        '                                        End If
+        '                                    End Sub
+
+        'AddHandler aiB_ETA.KeyDown, Sub(s, e)
+        '                                If e.KeyCode = Keys.F4 Then
+        '                                    e.SuppressKeyPress = True
+        '                                    ShowDateTimeDialogFor(aiB_ETA)
+        '                                End If
+        '                            End Sub
+
+
+        AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
+
+        ' NEW: ETA uses minutes popup based on Time Started
+        AddHandler aiB_ETA.Click, Sub(s, e) ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA)
+
+        ' Optional: F4 opens the picker for Time Started
         AddHandler aiB_TimeStarted.KeyDown, Sub(s, e)
                                                 If e.KeyCode = Keys.F4 Then
                                                     e.SuppressKeyPress = True
@@ -1249,17 +1441,13 @@ Public Class Form1
                                                 End If
                                             End Sub
 
+        ' NEW: F4 opens minutes popup for ETA
         AddHandler aiB_ETA.KeyDown, Sub(s, e)
                                         If e.KeyCode = Keys.F4 Then
                                             e.SuppressKeyPress = True
-                                            ShowDateTimeDialogFor(aiB_ETA)
+                                            ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA)
                                         End If
                                     End Sub
-
-        ' Optional: clicking the textbox also opens the picker
-        ' (Comment these if you prefer single‑click to place caret)
-        'AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
-        'AddHandler aiB_ETA.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
 
 
 
@@ -1309,13 +1497,16 @@ Public Class Form1
         ' Validate all fields are non-empty
         If Not ValidateRow_B(aiB_Team, "Team") Then Exit Sub
         If Not ValidateRow_B(aiB_ActionPlan, "Action Plan") Then Exit Sub
-        If Not ValidateRow_B(aiB_TimeStarted, "Time Started") Then Exit Sub
-        If Not ValidateRow_B(aiB_ETA, "ETA") Then Exit Sub
+        If Not ValidateTimestampRequired_B(aiB_TimeStarted, "Time Started") Then Exit Sub
+        If Not ValidateTimestampRequired_B(aiB_ETA, "ETA") Then Exit Sub
         If Not ValidateRow_B(aiB_StatusReason, "Status/Reason") Then Exit Sub
 
         FreezeCurrentRow_ActionItems_B()
         AddInputRow_ActionItems_B()
     End Sub
+
+
+
 
     Private Function ValidateRow_B(tb As TextBox, fieldName As String) As Boolean
         If tb Is Nothing Then Return False
@@ -1327,6 +1518,35 @@ Public Class Form1
 
         Return True
     End Function
+
+
+
+
+    Private Function ValidateTimestampRequired_B(tb As TextBox, fieldName As String) As Boolean
+        If tb Is Nothing Then Return False
+
+        ' Normalize first (formats valid dates and clears invalid)
+        NormalizeDateTextbox(tb)
+
+        If String.IsNullOrWhiteSpace(tb.Text) Then
+            MessageBox.Show($"Please enter a valid value for '{fieldName}'.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+            tb.Focus()
+            tb.SelectAll()
+            Return False
+        End If
+
+        Return True
+    End Function
+
+
+
+
+
+
+
 
     ' -------------------------------------------------
     ' Freeze the current live row by making TextBoxes read-only
