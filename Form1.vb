@@ -553,7 +553,7 @@ Module ExportImport
 
         If map.ContainsKey("MI State") Then
             If map("MI State") = "MI" Then
-                f.picboxMIState.Image = My.Resources.Proposed_to_MI
+                f.picboxMIState.Image = My.Resources.Promoted_to_MI
                 f.btnPromoted.Text = "Demoted"
             ElseIf map("MI State") = "Non-MI" Then
                 f.picboxMIState.Image = My.Resources.Non_MI
@@ -1187,17 +1187,26 @@ Public Class Form1
 
 
     Private Sub btnPromoted_Click(sender As Object, e As EventArgs) Handles btnPromoted.Click
+
+        Dim actionPerformed As String = If(showingImage1, "Promoted", "Demoted")
+
         If showingImage1 Then
-            picboxMIState.Image = My.Resources.Proposed_to_MI
+            picboxMIState.Image = My.Resources.Promoted_to_MI
             btnPromoted.Text = "Demoted"
         Else
             picboxMIState.Image = My.Resources.Non_MI
             btnPromoted.Text = "Promoted"
         End If
         showingImage1 = Not showingImage1
+
+        AddFindingEntry($"MI State toggled: {actionPerformed}")
+
     End Sub
 
     Private Sub btnPrio_Click(sender As Object, e As EventArgs) Handles btnPrio.Click
+
+        Dim actionPerformedPrio As String = If(showingImage2, "Raised to P1", "Lowered to P2")
+
         If showingImage2 Then
             pbPrio.Image = My.Resources.icon_P1
             btnPrio.Text = "Lower to P2"
@@ -1208,6 +1217,10 @@ Public Class Form1
             prio = "P2"
         End If
         showingImage2 = Not showingImage2
+
+        AddFindingEntry($"Priority toggled: {actionPerformedPrio}")
+
+
 
     End Sub
 
@@ -1337,6 +1350,30 @@ Public Class Form1
             btnFindings.PerformClick()
         End If
     End Sub
+
+
+
+
+    ' Adds a Finding entry programmatically using the same pipeline as manual entry
+    Private Sub AddFindingEntry(text As String)
+        If String.IsNullOrWhiteSpace(text) Then Return
+
+        ' Ensure the Findings table/input row exists
+        If currentInputBox Is Nothing OrElse currentTsLabel Is Nothing Then
+            AddInputRow()  ' your existing method that creates the live input row
+        End If
+
+        currentInputBox.Text = text.Trim()
+
+        ' Reuse your existing flow (timestamps + row freeze logic)
+        btnFindings.PerformClick()
+    End Sub
+
+
+
+
+
+
 
 
 
