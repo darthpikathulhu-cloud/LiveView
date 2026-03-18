@@ -970,6 +970,7 @@ Public Class Form1
             dlg.MaximizeBox = False
             dlg.ShowInTaskbar = False
             dlg.ClientSize = New Size(360, 110)
+            dlg.Padding = New Padding(0, 0, 0, 8) ' small bottom inset
 
             Dim dtp As New DateTimePicker() With {
             .Format = DateTimePickerFormat.Custom,
@@ -1132,11 +1133,13 @@ Public Class Form1
 
             ' Confirm/Cancel row
             Dim pnlConfirm As New FlowLayoutPanel() With {
-            .Dock = DockStyle.Fill,
+            .Dock = DockStyle.Bottom,
             .FlowDirection = FlowDirection.RightToLeft,
-            .Padding = New Padding(12, 6, 12, 12),
+            .Padding = New Padding(12, 8, 12, 10),
+            .Height = 54,
             .WrapContents = False
         }
+            pnlConfirm.AutoSize = False
 
             Dim btnConfirm As New Button() With {.Text = "Confirm", .Width = 100, .Height = 34, .Enabled = False}
             Dim btnCancel As New Button() With {.Text = "Cancel", .Width = 100, .Height = 34, .DialogResult = DialogResult.Cancel}
@@ -1176,7 +1179,19 @@ Public Class Form1
                 End If
             End Sub
 
+
+
+            Dim sep As New Label() With {
+            .Dock = DockStyle.Bottom,
+            .Height = 1,
+            .BackColor = Color.Gainsboro
+            }
+
+
+
+
             dlg.Controls.Add(pnlConfirm)
+            dlg.Controls.Add(sep)
             dlg.Controls.Add(pnlButtons)
             dlg.Controls.Add(lblPreview)
             dlg.Controls.Add(header)
@@ -1311,11 +1326,20 @@ Public Class Form1
 
             AddHandler btnConfirm.Click,
             Sub()
+
                 ' Save SLA (if extended) and Status/Reason
                 If newSla.HasValue Then
+
                     SetCtrlText(slaCtrl, newSla.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture))
-                    ' Allow future alerting for the NEW SLA value
-                    _slaAlertedForRow(rowIndex) = newSla.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+
+                    ' IMPORTANT: remove prior "already alerted" record so the new SLA can alert when breached
+                    If _slaAlertedForRow.ContainsKey(rowIndex) Then
+                        _slaAlertedForRow.Remove(rowIndex)
+                    End If
+
+                    ' Snooze for 1 minute to prevent immediate re-alert right after Save
+                    _slaSnoozeUntil(rowIndex) = GetNowMst().AddMinutes(1)
+
                 End If
 
                 Dim chosenStatus As String = If(cbStatus.Text, "").Trim()
@@ -1589,9 +1613,12 @@ Public Class Form1
     ' Key = Row index (in tlpActionItemsB), Value = SLA timestamp string last alerted
     Private _slaAlertedForRow As New Dictionary(Of Integer, String)()
 
+    Private _slaSnoozeUntil As New Dictionary(Of Integer, DateTime)()
 
-
-
+    ' ===== SLA VISUAL INDICATOR COLORS (PASTEL) =====
+    Private ReadOnly SLA_COLOR_SAFE As Color = Color.FromArgb(235, 245, 235)   ' light green
+    Private ReadOnly SLA_COLOR_WARNING As Color = Color.FromArgb(255, 249, 230) ' light yellow
+    Private ReadOnly SLA_COLOR_BREACHED As Color = Color.FromArgb(255, 235, 235) ' light red
 
 
 
@@ -2188,12 +2215,22 @@ Public Class Form1
             Dim slaText As String = GetCtrlText(slaCtrl).Trim()
             Dim statusText As String = GetCtrlText(statusCtrl).Trim()
 
-            If slaText.Length = 0 Then Continue For
+
+            If slaText.Length = 0 Then
+                ' No SLA → ensure no visual indicator
+                ApplySlaVisualState(slaCtrl, nowMst, DateTime.MinValue, False)
+                Continue For
+            End If
+
+
+
+            Dim isMonitored As Boolean = True
 
             ' Stop-list bypass (requested)
             If statusText.Length > 0 AndAlso AI_B_STATUS_OPTIONS_STOP_SLA_CHECK.Contains(statusText) Then
-                Continue For
+                isMonitored = False
             End If
+
 
             ' Parse SLA timestamp
             Dim slaDt As DateTime
@@ -2201,12 +2238,29 @@ Public Class Form1
                 Continue For
             End If
 
+
+            ' Apply visual SLA indicator (before alert logic)
+            ApplySlaVisualState(slaCtrl, nowMst, slaDt, isMonitored)
+
+
             ' Has SLA been reached?
             If nowMst < slaDt Then
                 ' Not reached yet; clear any prior alert record if SLA moved forward
                 ' (Optional: keep record; but clearing helps re-alert if SLA edited manually.)
                 Continue For
             End If
+
+
+            ' If row is snoozed, skip until snooze expires
+            Dim snooze As DateTime
+            If _slaSnoozeUntil.TryGetValue(r, snooze) Then
+                If nowMst < snooze Then
+                    Continue For
+                Else
+                    _slaSnoozeUntil.Remove(r)
+                End If
+            End If
+
 
             ' Prevent repeat alerts for same SLA value in same row
             Dim alreadyAlertedFor As String = Nothing
@@ -2254,6 +2308,51 @@ Public Class Form1
             Return
         End If
     End Sub
+
+
+    Private Sub ApplySlaVisualState(
+    slaCtrl As Control,
+    nowMst As DateTime,
+    slaDt As DateTime,
+    isMonitored As Boolean)
+
+        If slaCtrl Is Nothing Then Return
+
+        ' If not actively monitored, clear background
+        If Not isMonitored Then
+            slaCtrl.BackColor = SystemColors.Window
+            Return
+        End If
+
+        ' Compute remaining time
+        Dim totalSeconds As Double = (slaDt - nowMst).TotalSeconds
+
+        ' Breached
+        If totalSeconds <= 0 Then
+            slaCtrl.BackColor = SLA_COLOR_BREACHED
+            Return
+        End If
+
+        ' Use a 60-minute normalization window for gradient
+        ' (You can tune this number later if you want)
+        Dim windowSeconds As Double = 60 * 60
+        Dim ratio As Double = Math.Min(totalSeconds / windowSeconds, 1.0)
+
+
+        If ratio > 0.5 Then
+            ' Plenty of time left
+            slaCtrl.BackColor = SLA_COLOR_SAFE
+        Else
+            ' Approaching SLA
+            slaCtrl.BackColor = SLA_COLOR_WARNING
+        End If
+
+
+    End Sub
+
+
+
+
 
     Private Function GetNowMst() As DateTime
         ' Use UTC -> MST conversion so the result is correct regardless of workstation timezone.
