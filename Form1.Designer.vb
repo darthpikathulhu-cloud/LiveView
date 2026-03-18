@@ -647,9 +647,9 @@ Partial Class Form1
         ' btnPrio
         ' 
         btnPrio.Anchor = AnchorStyles.None
-        btnPrio.Location = New Point(144, 5)
+        btnPrio.Location = New Point(139, 5)
         btnPrio.Name = "btnPrio"
-        btnPrio.Size = New Size(75, 23)
+        btnPrio.Size = New Size(85, 23)
         btnPrio.TabIndex = 0
         btnPrio.Text = "Raise to P1"
         btnPrio.UseVisualStyleBackColor = True

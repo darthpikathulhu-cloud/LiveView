@@ -14,6 +14,7 @@ Imports WF = System.Windows.Forms
 
 Imports ClosedXML.Excel
 Imports System.Linq
+Imports Timer = System.Windows.Forms.Timer
 
 
 
@@ -819,6 +820,7 @@ Public Class Form1
     Private sw As New Stopwatch()
 
 
+
     ' Tracks any pre-existing elapsed to continue from (e.g., imported from Excel)
     Private _ccElapsedOffset As TimeSpan = TimeSpan.Zero
 
@@ -897,6 +899,11 @@ Public Class Form1
         Timer1.Interval = 100
         Timer1.Enabled = True
         sw.Start()
+
+
+        ' Start 1-minute SLA check timer (resource-friendly)
+        tmrActionItemSlaCheck.Interval = 15000 ' 60,000 ms = 1 minute
+        tmrActionItemSlaCheck.Start()
 
 
         ApplyLabelStyles(10, False)  ' global normal labels
@@ -1180,6 +1187,168 @@ Public Class Form1
             dlg.ShowDialog(Me)
         End Using
     End Sub
+
+
+    Private Sub ShowSlaAlertDialog(rowIndex As Integer,
+                              team As String,
+                              actionPlan As String,
+                              timeStartedCtrl As Control,
+                              slaCtrl As Control,
+                              statusCtrl As Control,
+                              nowMst As DateTime,
+                              slaDt As DateTime)
+
+        Using dlg As New Form()
+            dlg.Text = "SLA Alert"
+            dlg.FormBorderStyle = FormBorderStyle.FixedDialog
+            dlg.StartPosition = FormStartPosition.CenterParent
+            dlg.MinimizeBox = False
+            dlg.MaximizeBox = False
+            dlg.ShowInTaskbar = False
+            dlg.ClientSize = New Size(620, 260)
+
+            Dim header As New Label() With {
+            .Text = "SLA reached — follow up required",
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 42,
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Padding = New Padding(12, 10, 12, 0),
+            .Font = New Font(Me.Font, FontStyle.Bold)
+        }
+
+            Dim msg As New Label() With {
+            .Text = $"Team: {team}{Environment.NewLine}Action Item: {actionPlan}",
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 54,
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Padding = New Padding(12, 0, 12, 0)
+        }
+
+            Dim lblPreview As New Label() With {
+            .Text = $"Now (MST): {nowMst.ToString(TS_FORMAT, CultureInfo.InvariantCulture)}  |  SLA: {slaDt.ToString(TS_FORMAT, CultureInfo.InvariantCulture)}",
+            .AutoSize = False,
+            .Dock = DockStyle.Top,
+            .Height = 30,
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Padding = New Padding(12, 0, 12, 0)
+        }
+
+            ' Extend SLA buttons
+            Dim pnlButtons As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Top,
+            .FlowDirection = FlowDirection.LeftToRight,
+            .Padding = New Padding(12, 8, 12, 6),
+            .Height = 50,
+            .WrapContents = False
+        }
+
+            Dim btn15 As New Button() With {.Text = "+15 mins", .Width = 110, .Height = 34}
+            Dim btn30 As New Button() With {.Text = "+30 mins", .Width = 110, .Height = 34}
+            Dim btn60 As New Button() With {.Text = "+60 mins", .Width = 110, .Height = 34}
+            Dim btnOther As New Button() With {.Text = "Other", .Width = 110, .Height = 34}
+
+            pnlButtons.Controls.AddRange({btn15, btn30, btn60, btnOther})
+
+            ' Status selection row
+            Dim pnlStatus As New Panel() With {.Dock = DockStyle.Top, .Height = 48, .Padding = New Padding(12, 6, 12, 0)}
+            Dim lblStatus As New Label() With {.Text = "Status/Reason:", .AutoSize = True, .Left = 0, .Top = 8}
+            Dim cbStatus As New ComboBox() With {
+            .Left = 110, .Top = 4, .Width = 480,
+            .DropDownStyle = ComboBoxStyle.DropDownList
+        }
+            cbStatus.Items.AddRange(AI_B_STATUS_OPTIONS)
+            pnlStatus.Controls.Add(lblStatus)
+            pnlStatus.Controls.Add(cbStatus)
+
+            ' Initialize to current status if present
+            Dim currentStatus As String = GetCtrlText(statusCtrl).Trim()
+            If currentStatus.Length > 0 Then
+                Dim exists As Boolean = cbStatus.Items.Cast(Of Object)().
+                Any(Function(x) String.Equals(CStr(x), currentStatus, StringComparison.OrdinalIgnoreCase))
+                If Not exists Then
+                    Dim otherIndex As Integer = cbStatus.Items.IndexOf("Other")
+                    If otherIndex >= 0 Then cbStatus.Items.Insert(otherIndex, currentStatus) Else cbStatus.Items.Add(currentStatus)
+                End If
+                cbStatus.SelectedItem = currentStatus
+            Else
+                cbStatus.SelectedIndex = -1
+            End If
+
+            AddHandler cbStatus.SelectedIndexChanged, Sub() HandleStatusOtherSelection_B(cbStatus)
+
+            ' Confirm / Cancel row
+            Dim pnlConfirm As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .FlowDirection = FlowDirection.RightToLeft,
+            .Padding = New Padding(12, 6, 12, 12),
+            .WrapContents = False
+        }
+
+            Dim btnConfirm As New Button() With {.Text = "Save", .Width = 100, .Height = 34}
+            Dim btnCancel As New Button() With {.Text = "Close", .Width = 100, .Height = 34, .DialogResult = DialogResult.Cancel}
+            pnlConfirm.Controls.AddRange({btnConfirm, btnCancel})
+
+            ' Track new SLA selection
+            Dim newSla As DateTime? = Nothing
+
+            Dim applyExtend As Action(Of Integer) =
+            Sub(mins As Integer)
+                Dim baseTime As DateTime = slaDt ' extend from existing SLA (not from start)
+                newSla = baseTime.AddMinutes(mins)
+                lblPreview.Text = $"Now (MST): {nowMst.ToString(TS_FORMAT, CultureInfo.InvariantCulture)}  |  SLA: {newSla.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)}"
+            End Sub
+
+            AddHandler btn15.Click, Sub() applyExtend(15)
+            AddHandler btn30.Click, Sub() applyExtend(30)
+            AddHandler btn60.Click, Sub() applyExtend(60)
+            AddHandler btnOther.Click,
+            Sub()
+                Dim minsOpt = PromptMinutesOther(dlg)
+                If minsOpt.HasValue Then applyExtend(minsOpt.Value)
+            End Sub
+
+            AddHandler btnConfirm.Click,
+            Sub()
+                ' Save SLA (if extended) and Status/Reason
+                If newSla.HasValue Then
+                    SetCtrlText(slaCtrl, newSla.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture))
+                    ' Allow future alerting for the NEW SLA value
+                    _slaAlertedForRow(rowIndex) = newSla.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+                End If
+
+                Dim chosenStatus As String = If(cbStatus.Text, "").Trim()
+                If chosenStatus.Length > 0 Then
+                    SetCtrlText(statusCtrl, chosenStatus)
+                End If
+
+                dlg.DialogResult = DialogResult.OK
+                dlg.Close()
+            End Sub
+
+            dlg.Controls.Add(pnlConfirm)
+            dlg.Controls.Add(pnlStatus)
+            dlg.Controls.Add(pnlButtons)
+            dlg.Controls.Add(lblPreview)
+            dlg.Controls.Add(msg)
+            dlg.Controls.Add(header)
+
+            dlg.AcceptButton = btnConfirm
+            dlg.CancelButton = btnCancel
+            dlg.ShowDialog(Me)
+        End Using
+
+    End Sub
+
+
+
+
+
+
+
+
+
     ' ===================== /ETA Minutes Popup (NEW) =====================
 
 
@@ -1397,6 +1566,37 @@ Public Class Form1
     "No Longer Needed",
     "Other"
     }
+
+
+    ' ===== SLA STOP LIST (requested) =====
+    ' Any row whose Status/Reason is in this list will NOT trigger SLA alerts.
+    Private Shared ReadOnly AI_B_STATUS_OPTIONS_STOP_SLA_CHECK As HashSet(Of String) =
+    New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+        "Completed",
+        "Skipped/Cancelled",
+        "No Longer Needed"
+    }
+
+
+
+    ' ===== SLA CHECK TIMER (1-min interval) =====
+    Private WithEvents tmrActionItemSlaCheck As New Timer()
+
+    ' Prevent re-entrancy (Tick can fire while a modal dialog is open)
+    Private _slaCheckRunning As Boolean = False
+
+    ' Remember which SLA value we already alerted for each row
+    ' Key = Row index (in tlpActionItemsB), Value = SLA timestamp string last alerted
+    Private _slaAlertedForRow As New Dictionary(Of Integer, String)()
+
+
+
+
+
+
+
+
+
 
 
     'Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -1953,6 +2153,116 @@ Public Class Form1
         End If
         Return True
     End Function
+
+
+    Private Sub tmrActionItemSlaCheck_Tick(sender As Object, e As EventArgs) Handles tmrActionItemSlaCheck.Tick
+        If _slaCheckRunning Then Return
+        _slaCheckRunning = True
+
+        Try
+            CheckActionItemsSlaAndAlert()
+        Catch ex As Exception
+            ' Fail-safe: do not crash the app due to SLA alerts
+            Debug.WriteLine("SLA Check error: " & ex.ToString())
+        Finally
+            _slaCheckRunning = False
+        End Try
+    End Sub
+
+    Private Sub CheckActionItemsSlaAndAlert()
+        If tlpActionItemsB Is Nothing Then Return
+        If tlpActionItemsB.RowCount <= 1 Then Return ' header only
+
+        Dim nowMst As DateTime = GetNowMst()
+
+        ' Row 0 is header. Data rows start at 1.
+        For r As Integer = 1 To tlpActionItemsB.RowCount - 1
+
+            Dim teamCtrl = tlpActionItemsB.GetControlFromPosition(0, r)
+            Dim actionCtrl = tlpActionItemsB.GetControlFromPosition(1, r)
+            Dim startCtrl = tlpActionItemsB.GetControlFromPosition(2, r)
+            Dim slaCtrl = tlpActionItemsB.GetControlFromPosition(3, r) ' ETA used as SLA
+            Dim statusCtrl = tlpActionItemsB.GetControlFromPosition(4, r)
+
+            ' If the row is incomplete (common for the live input row), skip safely
+            Dim slaText As String = GetCtrlText(slaCtrl).Trim()
+            Dim statusText As String = GetCtrlText(statusCtrl).Trim()
+
+            If slaText.Length = 0 Then Continue For
+
+            ' Stop-list bypass (requested)
+            If statusText.Length > 0 AndAlso AI_B_STATUS_OPTIONS_STOP_SLA_CHECK.Contains(statusText) Then
+                Continue For
+            End If
+
+            ' Parse SLA timestamp
+            Dim slaDt As DateTime
+            If Not TryParseTimestamp(slaText, slaDt) Then
+                Continue For
+            End If
+
+            ' Has SLA been reached?
+            If nowMst < slaDt Then
+                ' Not reached yet; clear any prior alert record if SLA moved forward
+                ' (Optional: keep record; but clearing helps re-alert if SLA edited manually.)
+                Continue For
+            End If
+
+            ' Prevent repeat alerts for same SLA value in same row
+            Dim alreadyAlertedFor As String = Nothing
+            If _slaAlertedForRow.TryGetValue(r, alreadyAlertedFor) Then
+                If String.Equals(alreadyAlertedFor, slaText, StringComparison.OrdinalIgnoreCase) Then
+                    Continue For
+                End If
+            End If
+
+            ' Mark alerted BEFORE showing dialog to avoid duplicate alerts if user takes time
+            _slaAlertedForRow(r) = slaText
+
+            ' Show SLA alert dialog (modal)
+            Dim team As String = GetCtrlText(teamCtrl).Trim()
+            Dim actionPlan As String = GetCtrlText(actionCtrl).Trim()
+            ShowSlaAlertDialog(r, team, actionPlan, startCtrl, slaCtrl, statusCtrl, nowMst, slaDt)
+
+        Next
+    End Sub
+
+    Private Function GetCtrlText(ctrl As Control) As String
+        If ctrl Is Nothing Then Return ""
+        If TypeOf ctrl Is TextBox Then Return DirectCast(ctrl, TextBox).Text
+        If TypeOf ctrl Is Label Then Return DirectCast(ctrl, Label).Text
+        If TypeOf ctrl Is ComboBox Then Return DirectCast(ctrl, ComboBox).Text
+        Return ""
+    End Function
+
+    Private Sub SetCtrlText(ctrl As Control, value As String)
+        If ctrl Is Nothing Then Return
+        If TypeOf ctrl Is TextBox Then DirectCast(ctrl, TextBox).Text = value : Return
+        If TypeOf ctrl Is Label Then DirectCast(ctrl, Label).Text = value : Return
+        If TypeOf ctrl Is ComboBox Then
+            Dim cb = DirectCast(ctrl, ComboBox)
+            ' Ensure value exists if it's a custom one
+            If cb.Items IsNot Nothing AndAlso value IsNot Nothing AndAlso value.Trim().Length > 0 Then
+                Dim exists As Boolean = cb.Items.Cast(Of Object)().
+                Any(Function(x) String.Equals(CStr(x), value, StringComparison.OrdinalIgnoreCase))
+                If Not exists Then
+                    Dim otherIdx As Integer = cb.Items.IndexOf("Other")
+                    If otherIdx >= 0 Then cb.Items.Insert(otherIdx, value) Else cb.Items.Add(value)
+                End If
+            End If
+            cb.SelectedItem = value
+            Return
+        End If
+    End Sub
+
+    Private Function GetNowMst() As DateTime
+        ' Use UTC -> MST conversion so the result is correct regardless of workstation timezone.
+        Dim mst As TimeZoneInfo = TimeZoneInfo.FindSystemTimeZoneById("US Mountain Standard Time")
+        Return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, mst)
+    End Function
+
+
+
 
     ' -------------------------------------------------
     ' Freeze the current live row by making TextBoxes read-only
@@ -2837,6 +3147,7 @@ Public Class Form1
         Try : Timer1.Enabled = False : Catch : End Try
         Try : tmrIssueDuration.Stop() : Catch : End Try
         Try : sw.Reset() : Catch : End Try
+        Try : tmrActionItemSlaCheck.Stop() : Catch : End Try
 
         ' 2) Clear primary fields
         tbINC.Clear()
@@ -2905,6 +3216,13 @@ Public Class Form1
         Timer1.Interval = 100
         Timer1.Enabled = True
         sw.Start()
+
+
+        Try
+            tmrActionItemSlaCheck.Start()
+        Catch
+        End Try
+
 
     End Sub
 
