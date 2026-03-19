@@ -773,9 +773,9 @@ Partial Class Form1
         lblTechnicalLead.AutoSize = True
         lblTechnicalLead.Location = New Point(4, 147)
         lblTechnicalLead.Name = "lblTechnicalLead"
-        lblTechnicalLead.Size = New Size(81, 15)
+        lblTechnicalLead.Size = New Size(84, 15)
         lblTechnicalLead.TabIndex = 15
-        lblTechnicalLead.Text = "TechnicalLead"
+        lblTechnicalLead.Text = "Technical Lead"
         ' 
         ' lblCCEngagementDuration
         ' 
