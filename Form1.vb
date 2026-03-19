@@ -49,7 +49,41 @@ Module ExportImport
     Public ReadOnly Property SHARE_ROOT As String =
         Path.Combine("C:\Users", Environment.UserName, "Safeway, Inc", "Safeway, Inc - LiveView Repository")
 
-    ' Save everything to one XLSX (3 sheets) and return the full path
+
+
+    Private Function ResolveIncidentExportFolder(incNumber As String) As String
+
+
+        ' Base root
+        Directory.CreateDirectory(SHARE_ROOT)
+
+        Dim safeInc As String = ToSafeFileSegment(incNumber, 40)
+        If String.IsNullOrWhiteSpace(safeInc) Then
+            safeInc = "NO_INC"
+        End If
+
+        ' Look for any existing folder that starts with "<INC> - "
+        Dim existing = Directory.GetDirectories(SHARE_ROOT).
+        FirstOrDefault(Function(d)
+                           Path.GetFileName(d).
+                               StartsWith(safeInc & " - ", StringComparison.OrdinalIgnoreCase)
+
+                       End Function)
+
+        If existing IsNot Nothing Then
+            Return existing
+        End If
+
+        ' Otherwise, create a new folder with today's date
+        Dim datePart As String = DateTime.Now.ToString("MMM-dd-yyyy", CultureInfo.InvariantCulture)
+        Dim folderName As String = $"{safeInc} - {datePart}"
+        Dim fullPath As String = Path.Combine(SHARE_ROOT, folderName)
+
+        Directory.CreateDirectory(fullPath)
+        Return fullPath
+    End Function
+
+
 
     Private Function ToSafeFileSegment(input As String, Optional maxLen As Integer = 40) As String
         If String.IsNullOrWhiteSpace(input) Then Return String.Empty
@@ -139,7 +173,15 @@ Module ExportImport
         If String.IsNullOrWhiteSpace(userSafe) Then userSafe = "UnknownUser"
 
         Dim fileName As String = $"{incSafe} - {prioSafe}({miSafe}) - {descSafe} - {stamp}.xlsx"
-        Dim filePath As String = IO.Path.Combine(SHARE_ROOT, fileName)
+        'Dim filePath As String = IO.Path.Combine(SHARE_ROOT, fileName)
+
+
+        ' Resolve per-INC export folder
+        Dim exportFolder As String = ResolveIncidentExportFolder(f.tbINC.Text)
+
+        Dim filePath As String = IO.Path.Combine(exportFolder, fileName)
+
+
 
         Try
             ' Collect data from the form
@@ -876,6 +918,8 @@ Public Class Form1
 
     Private Sub YourForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
+        Me.WindowState = FormWindowState.Maximized
+
 
         InitializeAllSections()
 
@@ -1093,7 +1137,12 @@ Public Class Form1
             dlg.MinimizeBox = False
             dlg.MaximizeBox = False
             dlg.ShowInTaskbar = False
-            dlg.ClientSize = New Size(520, 190)
+
+            'dlg.ClientSize = New Size(520, 190)
+            dlg.AutoSize = True
+            dlg.AutoSizeMode = AutoSizeMode.GrowAndShrink
+            dlg.MinimumSize = New Size(520, 0)
+
 
             Dim header As New Label() With {
             .Text = "Please Input Expected ETA",
@@ -1132,19 +1181,29 @@ Public Class Form1
             pnlButtons.Controls.AddRange({btn15, btn30, btn60, btnOther})
 
             ' Confirm/Cancel row
-            Dim pnlConfirm As New FlowLayoutPanel() With {
-            .Dock = DockStyle.Bottom,
-            .FlowDirection = FlowDirection.RightToLeft,
-            .Padding = New Padding(12, 8, 12, 10),
-            .Height = 54,
-            .WrapContents = False
-        }
-            pnlConfirm.AutoSize = False
 
-            Dim btnConfirm As New Button() With {.Text = "Confirm", .Width = 100, .Height = 34, .Enabled = False}
-            Dim btnCancel As New Button() With {.Text = "Cancel", .Width = 100, .Height = 34, .DialogResult = DialogResult.Cancel}
+
+
+            Dim spacer As New Panel() With {
+            .Dock = DockStyle.Top,
+            .Height = 8
+            }
+
+
+            Dim pnlConfirm As New FlowLayoutPanel() With {
+            .Dock = DockStyle.Top,   ' <-- CRITICAL CHANGE
+            .FlowDirection = FlowDirection.RightToLeft,
+            .Padding = New Padding(12, 12, 12, 12),
+            .WrapContents = False,
+            .AutoSize = True
+            }
+
+
+            Dim btnConfirm As New Button() With {.Text = "Save", .Width = 100, .Height = 34}
+            Dim btnCancel As New Button() With {.Text = "Close", .Width = 100, .Height = 34, .DialogResult = DialogResult.Cancel}
 
             pnlConfirm.Controls.AddRange({btnConfirm, btnCancel})
+
 
             ' Track selected ETA; only write when Confirm is clicked
             Dim selectedEta As DateTime? = Nothing
@@ -1188,13 +1247,13 @@ Public Class Form1
             }
 
 
-
-
-            dlg.Controls.Add(pnlConfirm)
-            dlg.Controls.Add(sep)
-            dlg.Controls.Add(pnlButtons)
-            dlg.Controls.Add(lblPreview)
             dlg.Controls.Add(header)
+            dlg.Controls.Add(lblPreview)
+            dlg.Controls.Add(pnlButtons)
+            dlg.Controls.Add(sep)
+            dlg.Controls.Add(pnlConfirm)
+
+
 
             dlg.AcceptButton = btnConfirm        ' Enter confirms (only after a selection)
             dlg.CancelButton = btnCancel         ' Esc cancels
@@ -1220,7 +1279,14 @@ Public Class Form1
             dlg.MinimizeBox = False
             dlg.MaximizeBox = False
             dlg.ShowInTaskbar = False
-            dlg.ClientSize = New Size(620, 260)
+
+            'dlg.ClientSize = New Size(620, 260)
+
+
+            dlg.AutoSize = True
+            dlg.AutoSizeMode = AutoSizeMode.GrowAndShrink
+            dlg.MinimumSize = New Size(620, 0)
+
 
             Dim header As New Label() With {
             .Text = "SLA reached — follow up required",
@@ -1266,8 +1332,24 @@ Public Class Form1
 
             pnlButtons.Controls.AddRange({btn15, btn30, btn60, btnOther})
 
+
+            Dim sep2 As New Label() With {
+                .Dock = DockStyle.Top,
+                .Height = 1,
+                .BackColor = Color.Gainsboro,
+                .Margin = New Padding(12, 4, 12, 6)
+            }
+
+
+
             ' Status selection row
-            Dim pnlStatus As New Panel() With {.Dock = DockStyle.Top, .Height = 48, .Padding = New Padding(12, 6, 12, 0)}
+
+            Dim pnlStatus As New Panel() With {
+                .Dock = DockStyle.Top,
+                .AutoSize = True,
+                .Padding = New Padding(12, 6, 12, 6)
+            }
+
             Dim lblStatus As New Label() With {.Text = "Status/Reason:", .AutoSize = True, .Left = 0, .Top = 8}
             Dim cbStatus As New ComboBox() With {
             .Left = 110, .Top = 4, .Width = 480,
@@ -1295,9 +1377,10 @@ Public Class Form1
 
             ' Confirm / Cancel row
             Dim pnlConfirm As New FlowLayoutPanel() With {
-            .Dock = DockStyle.Fill,
+            .Dock = DockStyle.Top,
             .FlowDirection = FlowDirection.RightToLeft,
             .Padding = New Padding(12, 6, 12, 12),
+            .AutoSize = True,
             .WrapContents = False
         }
 
@@ -1351,16 +1434,28 @@ Public Class Form1
                 dlg.Close()
             End Sub
 
-            dlg.Controls.Add(pnlConfirm)
-            dlg.Controls.Add(pnlStatus)
-            dlg.Controls.Add(pnlButtons)
-            dlg.Controls.Add(lblPreview)
-            dlg.Controls.Add(msg)
+            Dim spacer As New Panel() With {
+            .Dock = DockStyle.Top,
+            .Height = 8
+        }
+
+
             dlg.Controls.Add(header)
+            dlg.Controls.Add(msg)
+            dlg.Controls.Add(lblPreview)
+            dlg.Controls.Add(pnlButtons)
+            dlg.Controls.Add(sep2)
+            dlg.Controls.Add(pnlStatus)
+            dlg.Controls.Add(spacer)
+            dlg.Controls.Add(pnlConfirm)
+
 
             dlg.AcceptButton = btnConfirm
             dlg.CancelButton = btnCancel
+
+            dlg.PerformLayout()
             dlg.ShowDialog(Me)
+
         End Using
 
     End Sub
