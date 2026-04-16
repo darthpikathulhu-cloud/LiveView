@@ -2128,6 +2128,10 @@ Public Class Form1
     ' ---- Initialization guard ----
     Private te2_IsInitialized As Boolean = False
 
+
+    Private _te2CommitInProgress As Boolean = False
+
+
     ' Public: safe to call multiple times (won’t double-init)
     Public Sub EnsureInitialized_TE2()
         If te2_IsInitialized Then Return
@@ -2206,6 +2210,9 @@ Public Class Form1
         AddHandler te2_TeamTB.KeyDown, AddressOf TE2_SubmitOnEnter
         AddHandler te2_TimeTB.KeyDown, AddressOf TE2_SubmitOnEnter
 
+        AddHandler te2_TeamTB.Leave, AddressOf TE2_CommitOnLeave
+        AddHandler te2_TimeTB.Leave, AddressOf TE2_CommitOnLeave
+
         AddHandler te2_TimeTB.DoubleClick, Sub(s, e) ShowDateTimeDialogFor(te2_TimeTB)
 
         ' Optional: F4 opens the picker (like many date editors)
@@ -2242,27 +2249,72 @@ Public Class Form1
         }
     End Function
 
+
+    ' Centralized commit for Team Engaged row (replaces button dependency)
+    Private Sub CommitTeamEngagedRow_TE2()
+
+        If _te2CommitInProgress Then Return
+
+        Try
+            _te2CommitInProgress = True
+
+            EnsureInitialized_TE2()
+
+            If Not ValidateNotEmpty_TE2(te2_TeamTB, "Team") Then Exit Sub
+            If Not ValidateNotEmpty_TE2(te2_TimeTB, "Time Engaged") Then Exit Sub
+
+            FreezeCurrentRow_TeamEngaged_TE2()
+            AddInputRow_TeamEngaged_TE2()
+
+        Finally
+            _te2CommitInProgress = False
+        End Try
+
+    End Sub
+
+
+
     ' Optional: Press Enter in Time Engaged to submit (Shift+Enter would be newline if Multiline=True)
     Private Sub TE2_SubmitOnEnter(sender As Object, e As KeyEventArgs)
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
             e.SuppressKeyPress = True
-            btnTeamEngaged.PerformClick()
+            e.Handled = True
+            CommitTeamEngagedRow_TE2()
+
+            'btnTeamEngaged.PerformClick()
         End If
+    End Sub
+
+
+
+    ' Commits when the user leaves either textbox.
+    ' Uses BeginInvoke so focus-change completes before we potentially add a new row.
+    Private Sub TE2_CommitOnLeave(sender As Object, e As EventArgs)
+        If _te2CommitInProgress Then Return
+
+        ' If either control is Nothing, do nothing
+        If te2_TeamTB Is Nothing OrElse te2_TimeTB Is Nothing Then Return
+
+        ' If user hasn't typed anything yet, don't auto-create new rows
+        Dim teamText As String = te2_TeamTB.Text.Trim()
+        Dim timeText As String = te2_TimeTB.Text.Trim()
+        If teamText.Length = 0 AndAlso timeText.Length = 0 Then Return
+
+        ' Only commit if both are filled; otherwise let validation happen on explicit Enter,
+        ' or when they complete the row.
+        If teamText.Length = 0 OrElse timeText.Length = 0 Then Return
+
+        ' Defer commit to avoid re-entrancy during focus change
+        Me.BeginInvoke(New Action(Sub()
+                                      CommitTeamEngagedRow_TE2()
+                                  End Sub))
     End Sub
 
     ' -------------------------------------------------
     ' Button click: VALIDATE, freeze current row, add new row
     ' -------------------------------------------------
-    Private Sub btnTeamEngaged_Click(sender As Object, e As EventArgs) Handles btnTeamEngaged.Click
-        ' Make sure table is initialized even if user clicks immediately
-        EnsureInitialized_TE2()
-
-        ' Validate both fields are non-empty
-        If Not ValidateNotEmpty_TE2(te2_TeamTB, "Team") Then Exit Sub
-        If Not ValidateNotEmpty_TE2(te2_TimeTB, "Time Engaged") Then Exit Sub
-
-        FreezeCurrentRow_TeamEngaged_TE2()
-        AddInputRow_TeamEngaged_TE2()
+    Private Sub btnteamengaged_click(sender As Object, e As EventArgs) Handles btnTeamEngaged.Click
+        CommitTeamEngagedRow_TE2()
     End Sub
 
     Private Function ValidateNotEmpty_TE2(tb As TextBox, fieldName As String) As Boolean
