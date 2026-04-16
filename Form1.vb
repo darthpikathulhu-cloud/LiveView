@@ -1517,6 +1517,7 @@ Public Class Form1
     ' Track the live input row controls
     Private currentInputBox As TextBox
     Private currentTsLabel As Label
+    Private _findingsCommitInProgress As Boolean = False
 
     ' ====== Recommended constants you can tweak ======
     'Private Const TIMESTAMP_COL_WIDTH As Single = 140.0F  ' Narrow timestamp column
@@ -1606,7 +1607,7 @@ Public Class Form1
             .Margin = New Padding(MARGIN_ALL, MARGIN_ALL, MARGIN_ALL + 2, MARGIN_ALL) ' slight right space before timestamp
         }
         AddHandler tb.KeyDown, AddressOf InputBox_KeyDown ' Enter to submit (Shift+Enter kept for future multiline use)
-
+        AddHandler tb.Leave, AddressOf Findings_CommitOnLeave
         ' Column 2: timestamp placeholder
         Dim ts As New Label() With {
             .Text = "—",
@@ -1635,11 +1636,48 @@ Public Class Form1
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
             e.SuppressKeyPress = True
             e.Handled = True
-            btnFindings.PerformClick()
+            CommitFindingsRow()
         End If
     End Sub
 
 
+    ' Centralized commit for Findings (replaces button dependency)
+    Private Sub CommitFindingsRow()
+        If _findingsCommitInProgress Then Return
+        If currentInputBox Is Nothing Then Return
+
+        Dim text As String = currentInputBox.Text.Trim()
+        If text.Length = 0 Then
+            currentInputBox.Focus()
+            Return
+        End If
+
+        Try
+            _findingsCommitInProgress = True
+            FreezeCurrentRow(text)
+            AddInputRow()
+        Finally
+            _findingsCommitInProgress = False
+        End Try
+    End Sub
+
+    ' Commit when user naturally leaves the Findings input box
+    Private Sub Findings_CommitOnLeave(sender As Object, e As EventArgs)
+        If _findingsCommitInProgress Then Return
+        If currentInputBox Is Nothing Then Return
+
+        ' 🔑 Critical: only commit if the sender is STILL the current live input box.
+        ' This prevents the "Enter created a new row, then Leave validates the new blank row" bug.
+        If Not Object.ReferenceEquals(sender, currentInputBox) Then Return
+
+        Dim text As String = currentInputBox.Text.Trim()
+        If text.Length = 0 Then Return
+
+        ' Defer so focus-change completes cleanly
+        Me.BeginInvoke(New Action(Sub()
+                                      CommitFindingsRow()
+                                  End Sub))
+    End Sub
 
 
     ' Adds a Finding entry programmatically using the same pipeline as manual entry
@@ -1654,7 +1692,7 @@ Public Class Form1
         currentInputBox.Text = text.Trim()
 
         ' Reuse your existing flow (timestamps + row freeze logic)
-        btnFindings.PerformClick()
+        CommitFindingsRow()
     End Sub
 
 
@@ -1677,6 +1715,8 @@ Public Class Form1
     Private aiB_TimeStarted As TextBox
     Private aiB_ETA As TextBox
     Private aiB_StatusReason As ComboBox
+    Private _aiBCommitInProgress As Boolean = False
+
     ' ===== Status/Reason Dropdown Options (EASY TO EDIT) =====
     Private Shared ReadOnly AI_B_STATUS_OPTIONS As String() = {
     "In Progress",
@@ -1812,28 +1852,12 @@ Public Class Form1
         AddHandler aiB_ETA.KeyDown, AddressOf AI_B_SubmitOnEnter
         AddHandler aiB_StatusReason.KeyDown, AddressOf AI_B_SubmitOnEnter
 
-
-        '' Add these after creating aiB_TimeStarted and aiB_ETA
-        'AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
-
-
-        'AddHandler aiB_ETA.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_ETA)
-
-
-        '' Optional: F4 opens the picker (like many date editors)
-        'AddHandler aiB_TimeStarted.KeyDown, Sub(s, e)
-        '                                        If e.KeyCode = Keys.F4 Then
-        '                                            e.SuppressKeyPress = True
-        '                                            ShowDateTimeDialogFor(aiB_TimeStarted)
-        '                                        End If
-        '                                    End Sub
-
-        'AddHandler aiB_ETA.KeyDown, Sub(s, e)
-        '                                If e.KeyCode = Keys.F4 Then
-        '                                    e.SuppressKeyPress = True
-        '                                    ShowDateTimeDialogFor(aiB_ETA)
-        '                                End If
-        '                            End Sub
+        ' Commit when user leaves the row naturally (tab/click away)
+        AddHandler aiB_Team.Leave, AddressOf AI_B_CommitOnLeave
+        AddHandler aiB_ActionPlan.Leave, AddressOf AI_B_CommitOnLeave
+        AddHandler aiB_TimeStarted.Leave, AddressOf AI_B_CommitOnLeave
+        AddHandler aiB_ETA.Leave, AddressOf AI_B_CommitOnLeave
+        AddHandler aiB_StatusReason.Leave, AddressOf AI_B_CommitOnLeave
 
 
         AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
@@ -1987,7 +2011,62 @@ Public Class Form1
     End Sub
 
 
+    ' Centralized commit for Action Items row (replaces button dependency)
+    Private Sub CommitActionItemRow_B()
+        If _aiBCommitInProgress Then Return
 
+        Try
+            _aiBCommitInProgress = True
+
+            ' Validate all fields are non-empty (same logic as your button click)
+            If Not ValidateRow_B(aiB_Team, "Team") Then Exit Sub
+            If Not ValidateRow_B(aiB_ActionPlan, "Action Plan") Then Exit Sub
+            If Not ValidateTimestampRequired_B(aiB_TimeStarted, "Time Started") Then Exit Sub
+            If Not ValidateTimestampRequired_B(aiB_ETA, "ETA") Then Exit Sub
+            If Not ValidateStatusReason_B(aiB_StatusReason, "Status/Reason") Then Exit Sub
+
+            FreezeCurrentRow_ActionItems_B()
+            AddInputRow_ActionItems_B()
+
+        Finally
+            _aiBCommitInProgress = False
+        End Try
+    End Sub
+
+    ' Commit when user leaves the row naturally (only if row is complete)
+    Private Sub AI_B_CommitOnLeave(sender As Object, e As EventArgs)
+        If _aiBCommitInProgress Then Return
+
+        ' If live row isn't present, do nothing
+        If aiB_Team Is Nothing OrElse aiB_ActionPlan Is Nothing OrElse aiB_TimeStarted Is Nothing OrElse aiB_ETA Is Nothing OrElse aiB_StatusReason Is Nothing Then Return
+
+        ' 🔑 Critical: Only commit if the sender is STILL one of the current live row controls.
+        ' Prevents "old row Leave fires after Enter created a new row" bug.
+        If Not (Object.ReferenceEquals(sender, aiB_Team) OrElse
+            Object.ReferenceEquals(sender, aiB_ActionPlan) OrElse
+            Object.ReferenceEquals(sender, aiB_TimeStarted) OrElse
+            Object.ReferenceEquals(sender, aiB_ETA) OrElse
+            Object.ReferenceEquals(sender, aiB_StatusReason)) Then
+            Return
+        End If
+
+        Dim teamText As String = aiB_Team.Text.Trim()
+        Dim planText As String = aiB_ActionPlan.Text.Trim()
+        Dim startText As String = aiB_TimeStarted.Text.Trim()
+        Dim etaText As String = aiB_ETA.Text.Trim()
+        Dim statusText As String = aiB_StatusReason.Text.Trim()
+
+        ' If the row is completely empty, don't auto-create/commit
+        If teamText = "" AndAlso planText = "" AndAlso startText = "" AndAlso etaText = "" AndAlso statusText = "" Then Return
+
+        ' If partially filled, do NOT popup validation (avoid annoyance mid-entry)
+        If teamText = "" OrElse planText = "" OrElse startText = "" OrElse etaText = "" OrElse statusText = "" Then Return
+
+        ' Defer commit so focus change completes cleanly
+        Me.BeginInvoke(New Action(Sub()
+                                      CommitActionItemRow_B()
+                                  End Sub))
+    End Sub
 
 
     ' Optional: Press Enter in Action Plan to submit (Shift+Enter would be newline if Multiline=True)
@@ -1995,25 +2074,16 @@ Public Class Form1
         If e.KeyCode = Keys.Enter AndAlso Not e.Shift Then
             e.SuppressKeyPress = True
             e.Handled = True
-            btnAddActionItem.PerformClick()
+            CommitActionItemRow_B()
         End If
     End Sub
 
     ' -------------------------------------------------
     ' Button click: VALIDATE, freeze current row, add new row
     ' -------------------------------------------------
-#Disable Warning IDE1006 ' Naming Styles
-    Private Sub btnAddActionItem_Click(sender As Object, e As EventArgs) Handles btnAddActionItem.Click
-#Enable Warning IDE1006 ' Naming Styles
-        ' Validate all fields are non-empty
-        If Not ValidateRow_B(aiB_Team, "Team") Then Exit Sub
-        If Not ValidateRow_B(aiB_ActionPlan, "Action Plan") Then Exit Sub
-        If Not ValidateTimestampRequired_B(aiB_TimeStarted, "Time Started") Then Exit Sub
-        If Not ValidateTimestampRequired_B(aiB_ETA, "ETA") Then Exit Sub
-        If Not ValidateStatusReason_B(aiB_StatusReason, "Status/Reason") Then Exit Sub
 
-        FreezeCurrentRow_ActionItems_B()
-        AddInputRow_ActionItems_B()
+    Private Sub btnAddActionItem_Click(sender As Object, e As EventArgs) Handles btnAddActionItem.Click
+        CommitActionItemRow_B()
     End Sub
 
 
@@ -3130,54 +3200,8 @@ Public Class Form1
     End Sub
 
 
-
-
-    ' ADD (Paste -> Preview -> Save)
-    'Private Sub btnChangeScrubAdd_Click(sender As Object, e As EventArgs)
-    '    ShowChangeScrubPasteDialog()
-    'End Sub
-
-    '' EDIT (Interactive checkboxes -> return selected rows)
-    'Private Sub btnChangeScrubEdit_Click(sender As Object, e As EventArgs)
-    '    ShowChangeScrubEditDialog()
-
-    '    ' Example: after closing, _changeScrubSelected now contains the checked rows
-    '    ' You can now display them somewhere else:
-    '    ' RenderChangeScrubSelectionToPanel(_changeScrubSelected)
-    'End Sub
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     Private Sub btnFindings_Click(sender As Object, e As EventArgs) Handles btnFindings.Click
-        If currentInputBox Is Nothing Then Return
-
-        Dim text As String = currentInputBox.Text.Trim()
-        If text.Length = 0 Then
-            currentInputBox.Focus()
-            Return
-        End If
-
-        FreezeCurrentRow(text)
-        AddInputRow()
+        CommitFindingsRow()
     End Sub
 
     Private Sub FreezeCurrentRow(findingText As String)
