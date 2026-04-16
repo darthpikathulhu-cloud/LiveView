@@ -353,52 +353,60 @@ Module ExportImport
             End If
 
             ' -------- CHANGE SCRUB IMPORT --------
+            ' -------- CHANGE SCRUB IMPORT (DEFENSIVE) --------
             Dim wsChange = wb.Worksheets.FirstOrDefault(Function(s) s.Name = "Change Scrub")
             If wsChange IsNot Nothing Then
                 Dim used = wsChange.RangeUsed()
                 If used IsNot Nothing Then
-                    Dim rowCount = used.RowCount()
+
+                    Dim lastRow = wsChange.LastRowUsed().RowNumber()
                     Dim res As New List(Of Form1.ChangeScrubRow)
 
-                    For r As Integer = 2 To rowCount
+                    Dim getSafe As Func(Of Integer, Integer, String) =
+                        Function(r As Integer, c As Integer) As String
+                            Dim cell = wsChange.Cell(r, c)
+                            If cell Is Nothing OrElse cell.IsEmpty() Then Return ""
+                            Return cell.GetFormattedString()
+                        End Function
+
+                    For r As Integer = 2 To lastRow
                         Dim cs As New Form1.ChangeScrubRow With {
-                            .Number = wsChange.Cell(r, 1).GetFormattedString(),
-                            .ShortDescription = wsChange.Cell(r, 2).GetFormattedString(),
-                            .Approval = wsChange.Cell(r, 3).GetFormattedString(),
-                            .Type = wsChange.Cell(r, 4).GetFormattedString(),
-                            .State = wsChange.Cell(r, 5).GetFormattedString(),
-                            .PlannedStart = wsChange.Cell(r, 6).GetFormattedString(),
-                            .PlannedEnd = wsChange.Cell(r, 7).GetFormattedString(),
-                            .AssignedTo = wsChange.Cell(r, 8).GetFormattedString(),
-                            .PhaseState = wsChange.Cell(r, 9).GetFormattedString(),
-                            .AffectedCIs = wsChange.Cell(r, 10).GetFormattedString(),
-                            .ImpactedServices = wsChange.Cell(r, 11).GetFormattedString()
+                            .Number = getSafe(r, 1),
+                            .ShortDescription = getSafe(r, 2),
+                            .Approval = getSafe(r, 3),
+                            .Type = getSafe(r, 4),
+                            .State = getSafe(r, 5),
+                            .PlannedStart = getSafe(r, 6),
+                            .PlannedEnd = getSafe(r, 7),
+                            .AssignedTo = getSafe(r, 8),
+                            .PhaseState = getSafe(r, 9),
+                            .AffectedCIs = getSafe(r, 10),
+                            .ImpactedServices = getSafe(r, 11)
                         }
 
-
-                        ' --- fix Selected parsing (pick A or B) ---
+                        ' Selected column may be blank/missing → default False
                         Dim parsed As Boolean = False
-                        Boolean.TryParse(wsChange.Cell(r, 12).GetFormattedString(), parsed)
+                        Boolean.TryParse(getSafe(r, 12), parsed)
                         cs.Selected = parsed
-                        ' ------------------------------------------
 
-
-                        res.Add(cs)
+                        ' Skip completely empty rows
+                        If Not String.IsNullOrWhiteSpace(cs.Number) OrElse Not String.IsNullOrWhiteSpace(cs.ShortDescription) Then
+                            res.Add(cs)
+                        End If
                     Next
 
                     f._changeScrubRows = res
 
-
                     If f._changeScrubRows IsNot Nothing Then
-                        Dim selected = f._changeScrubRows.Where(Function(r) r.Selected).ToList()
+                        Dim selected = f._changeScrubRows.Where(Function(x) x.Selected).ToList()
                         If selected.Count > 0 Then
                             f._changeScrubSelected = selected
                             f.RenderChangeScrubSelectionToPanel(selected)
                         End If
                     End If
-
                 End If
             End If
+            ' -------- /CHANGE SCRUB IMPORT --------
 
 
 
@@ -3106,75 +3114,228 @@ Public Class Form1
     End Sub
 
 
+    ' --- Change Scrub helpers: append safely (prevents accidental duplicates by Number) ---
+    Private Function CsKey(num As String) As String
+        Return If(num, "").Trim().ToUpperInvariant()
+    End Function
+
+    Private Sub AppendChangeScrubRow(target As List(Of ChangeScrubRow), newRow As ChangeScrubRow)
+        If target Is Nothing OrElse newRow Is Nothing Then Return
+
+        Dim k As String = CsKey(newRow.Number)
+        If k.Length = 0 Then Return ' require Number
+
+        ' De-dupe by Number so Preview/Save won't double-add if user clicks multiple times.
+        ' If you WANT to allow duplicates, comment this block out.
+        If target.Any(Function(x) String.Equals(CsKey(x.Number), k, StringComparison.OrdinalIgnoreCase)) Then
+            Return
+        End If
+
+        target.Add(newRow)
+    End Sub
+
 
     ' Opens a dialog where user pastes the raw block, previews, and saves.
+    ' UPDATED: supports manual single-row append + bulk append without overwriting existing rows.
     Private Sub ShowChangeScrubPasteDialog()
         Using dlg As New Form()
-            dlg.Text = "Paste Change Scrub"
+            dlg.Text = "Paste / Add Change Scrub"
             dlg.StartPosition = FormStartPosition.CenterParent
             dlg.FormBorderStyle = FormBorderStyle.Sizable
             dlg.MinimizeBox = False : dlg.MaximizeBox = True
-            dlg.Size = New Size(1000, 650)
+            dlg.Size = New Size(1100, 750)
 
+            ' ---- working copy of current rows (append into this; then assign back to _changeScrubRows) ----
+            Dim workingRows As New List(Of ChangeScrubRow)
+            If _changeScrubRows IsNot Nothing AndAlso _changeScrubRows.Count > 0 Then
+                workingRows = _changeScrubRows.ToList()
+            End If
+
+            ' ---- top buttons ----
             Dim btnPanel As New FlowLayoutPanel() With {
-            .Dock = DockStyle.Top, .Height = 40, .FlowDirection = FlowDirection.LeftToRight
+            .Dock = DockStyle.Top, .Height = 44, .FlowDirection = FlowDirection.LeftToRight
         }
-
-            Dim btnPreview As New Button() With {.Text = "Preview", .Width = 100}
-            Dim btnSave As New Button() With {.Text = "Save", .Width = 100}
-            Dim btnCancel As New Button() With {.Text = "Cancel", .Width = 100, .DialogResult = DialogResult.Cancel}
-
+            Dim btnPreview As New Button() With {.Text = "Preview Paste", .Width = 120}
+            Dim btnSave As New Button() With {.Text = "Save Pasted (Append)", .Width = 160}
+            Dim btnCancel As New Button() With {.Text = "Close", .Width = 100, .DialogResult = DialogResult.Cancel}
             btnPanel.Controls.AddRange({btnPreview, btnSave, btnCancel})
 
+            ' ---- paste textbox ----
             Dim txt As New TextBox() With {
             .Multiline = True, .ScrollBars = ScrollBars.Both,
             .Dock = DockStyle.Top, .Height = 160, .Font = New Font("Consolas", 10.0F)
         }
 
+            ' ---- manual entry panel (bottom) ----
+            Dim gbManual As New GroupBox() With {.Text = "Add Individual Entry (Append)", .Dock = DockStyle.Bottom, .Height = 190}
+            Dim manual As New TableLayoutPanel() With {.Dock = DockStyle.Fill, .ColumnCount = 4, .RowCount = 5, .Padding = New Padding(10)}
+            manual.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 18))
+            manual.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 32))
+            manual.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 18))
+            manual.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 32))
+
+            Dim tbNum As New TextBox() With {.Dock = DockStyle.Fill}
+            Dim tbShort As New TextBox() With {.Dock = DockStyle.Fill}
+            Dim tbType As New TextBox() With {.Dock = DockStyle.Fill}
+            Dim tbState As New TextBox() With {.Dock = DockStyle.Fill}
+            Dim tbStart As New TextBox() With {.Dock = DockStyle.Fill}
+            Dim tbEnd As New TextBox() With {.Dock = DockStyle.Fill}
+            Dim tbAssigned As New TextBox() With {.Dock = DockStyle.Fill}
+
+            Dim btnPickStart As New Button() With {.Text = "Pick", .Width = 60}
+            Dim btnPickEnd As New Button() With {.Text = "Pick", .Width = 60}
+            Dim pnlPickStart As New FlowLayoutPanel() With {.Dock = DockStyle.Fill, .FlowDirection = FlowDirection.LeftToRight}
+            Dim pnlPickEnd As New FlowLayoutPanel() With {.Dock = DockStyle.Fill, .FlowDirection = FlowDirection.LeftToRight}
+            pnlPickStart.Controls.AddRange({tbStart, btnPickStart})
+            pnlPickEnd.Controls.AddRange({tbEnd, btnPickEnd})
+
+            ' reuse your existing picker (formats TS_FORMAT)
+            AddHandler btnPickStart.Click, Sub() ShowDateTimeDialogFor(tbStart)
+            AddHandler btnPickEnd.Click, Sub() ShowDateTimeDialogFor(tbEnd)
+
+            Dim btnAddOne As New Button() With {.Text = "Save Entry (Append)", .Width = 170, .Height = 32}
+
+            ' layout
+            manual.Controls.Add(New Label() With {.Text = "Number", .AutoSize = True}, 0, 0)
+            manual.Controls.Add(tbNum, 1, 0)
+            manual.Controls.Add(New Label() With {.Text = "Type", .AutoSize = True}, 2, 0)
+            manual.Controls.Add(tbType, 3, 0)
+
+            manual.Controls.Add(New Label() With {.Text = "Short Description", .AutoSize = True}, 0, 1)
+            manual.Controls.Add(tbShort, 1, 1)
+            manual.SetColumnSpan(tbShort, 3)
+
+            manual.Controls.Add(New Label() With {.Text = "State", .AutoSize = True}, 0, 2)
+            manual.Controls.Add(tbState, 1, 2)
+            manual.Controls.Add(New Label() With {.Text = "Assigned To", .AutoSize = True}, 2, 2)
+            manual.Controls.Add(tbAssigned, 3, 2)
+
+            manual.Controls.Add(New Label() With {.Text = "Planned Start", .AutoSize = True}, 0, 3)
+            manual.Controls.Add(pnlPickStart, 1, 3)
+            manual.Controls.Add(New Label() With {.Text = "Planned End", .AutoSize = True}, 2, 3)
+            manual.Controls.Add(pnlPickEnd, 3, 3)
+
+            Dim pnlManualBtn As New FlowLayoutPanel() With {.Dock = DockStyle.Bottom, .Height = 42, .FlowDirection = FlowDirection.RightToLeft, .Padding = New Padding(10)}
+            pnlManualBtn.Controls.Add(btnAddOne)
+
+            gbManual.Controls.Add(manual)
+            gbManual.Controls.Add(pnlManualBtn)
+
+            ' ---- preview table ----
             Dim scrollHost As New Panel() With {.Dock = DockStyle.Fill, .AutoScroll = True}
             Dim tlp As New TableLayoutPanel() With {.Dock = DockStyle.Top, .AutoSize = True}
             scrollHost.Controls.Add(tlp)
 
+            ' helper: render current working rows
+            Dim renderWorking As Action =
+            Sub()
+                RenderChangeScrubToTable(tlp, workingRows, interactive:=False)
+            End Sub
+
+            ' show existing immediately
+            renderWorking()
+
             dlg.Controls.Add(scrollHost)
+            dlg.Controls.Add(gbManual)
             dlg.Controls.Add(txt)
             dlg.Controls.Add(btnPanel)
 
-            Dim previewRows As List(Of ChangeScrubRow) = Nothing
+            ' holds rows parsed from paste textbox (not committed until Save)
+            Dim pastedRows As List(Of ChangeScrubRow) = Nothing
 
-            AddHandler btnPreview.Click, Sub(sender, e)
-                                             previewRows = ParseChangeScrubFromText(txt.Text)
-                                             If previewRows.Count = 0 Then
-                                                 MessageBox.Show("No data rows detected. Make sure rows are TAB-separated.",
-                                                             "Preview", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                                                 tlp.Controls.Clear()
-                                                 Return
-                                             End If
-                                             ' Render read-only checkboxes (enabled:=False)
-                                             RenderChangeScrubToTable(tlp, previewRows, interactive:=False)
-                                         End Sub
+            AddHandler btnPreview.Click,
+            Sub(sender, e)
+                pastedRows = ParseChangeScrubFromText(txt.Text)
+                If pastedRows Is Nothing OrElse pastedRows.Count = 0 Then
+                    MessageBox.Show("No data rows detected. Make sure rows are TAB-separated.",
+                                    "Preview", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    renderWorking()
+                    Return
+                End If
 
-            AddHandler btnSave.Click, Sub(sender, e)
-                                          If previewRows Is Nothing Then
-                                              previewRows = ParseChangeScrubFromText(txt.Text)
-                                          End If
-                                          If previewRows Is Nothing OrElse previewRows.Count = 0 Then
-                                              MessageBox.Show("Nothing to save. Click Preview first or paste valid data.",
-                                                          "Save", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-                                              Return
-                                          End If
-                                          ' Default all to unchecked on first save
-                                          For Each r In previewRows
-                                              r.Selected = False
-                                          Next
-                                          _changeScrubRows = previewRows.ToList()
-                                          SaveChangeScrubToDisk(_changeScrubRows)
-                                          dlg.DialogResult = DialogResult.OK
-                                          dlg.Close()
-                                      End Sub
+                ' preview combined (do NOT commit into workingRows yet)
+                Dim combined As New List(Of ChangeScrubRow)(workingRows)
+                For Each r In pastedRows
+                    AppendChangeScrubRow(combined, r)
+                Next
+                RenderChangeScrubToTable(tlp, combined, interactive:=False)
+            End Sub
+
+            AddHandler btnSave.Click,
+            Sub(sender, e)
+                If pastedRows Is Nothing Then
+                    pastedRows = ParseChangeScrubFromText(txt.Text)
+                End If
+                If pastedRows Is Nothing OrElse pastedRows.Count = 0 Then
+                    MessageBox.Show("Nothing to save. Click Preview first or paste valid data.",
+                                    "Save", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+
+                ' commit append
+                For Each r In pastedRows
+                    r.Selected = False
+                    AppendChangeScrubRow(workingRows, r)
+                Next
+
+                _changeScrubRows = workingRows
+                SaveChangeScrubToDisk(_changeScrubRows)
+
+                ' refresh selection panel if any checked later
+                RenderChangeScrubSelectionToPanel(_changeScrubRows.Where(Function(x) x.Selected).ToList())
+
+                dlg.DialogResult = DialogResult.OK
+                dlg.Close()
+            End Sub
+
+            AddHandler btnAddOne.Click,
+            Sub(sender, e)
+                Dim num = If(tbNum.Text, "").Trim()
+                Dim sh = If(tbShort.Text, "").Trim()
+
+                If num.Length = 0 OrElse sh.Length = 0 Then
+                    MessageBox.Show("Please fill at least Number and Short Description.",
+                                    "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+
+                Dim one As New ChangeScrubRow With {
+                    .Number = num,
+                    .ShortDescription = sh,
+                    .Approval = "",              ' blank by design
+                    .Type = If(tbType.Text, "").Trim(),
+                    .State = If(tbState.Text, "").Trim(),
+                    .PlannedStart = If(tbStart.Text, "").Trim(),
+                    .PlannedEnd = If(tbEnd.Text, "").Trim(),
+                    .AssignedTo = If(tbAssigned.Text, "").Trim(),
+                    .PhaseState = "",            ' blank by design
+                    .AffectedCIs = "",           ' blank by design
+                    .ImpactedServices = "",      ' blank by design
+                    .Selected = False
+                }
+
+                AppendChangeScrubRow(workingRows, one)
+
+                _changeScrubRows = workingRows
+                SaveChangeScrubToDisk(_changeScrubRows)
+
+                ' update preview immediately
+                renderWorking()
+
+                ' clear inputs
+                tbNum.Clear()
+                tbShort.Clear()
+                tbType.Clear()
+                tbState.Clear()
+                tbStart.Clear()
+                tbEnd.Clear()
+                tbAssigned.Clear()
+
+                tbNum.Focus()
+            End Sub
 
             dlg.AcceptButton = btnPreview
             dlg.CancelButton = btnCancel
-
             dlg.ShowDialog(Me)
         End Using
     End Sub
