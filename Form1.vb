@@ -1112,8 +1112,14 @@ Public Class Form1
         Return mins
     End Function
 
-    Private Sub ShowExpectedEtaDialog(timeStartedTb As TextBox, etaTb As TextBox)
+
+    Private Sub ShowExpectedEtaDialog(timeStartedTb As TextBox,
+                                      etaTb As TextBox,
+                                      statusCb As ComboBox,
+                                      commitRow As Action)
+
         If timeStartedTb Is Nothing OrElse etaTb Is Nothing Then Return
+        ' statusCb and commitRow can be Nothing in other usages, so don't hard-stop on them
 
         ' Normalize Time Started first; invalid values will clear
         NormalizeDateTextbox(timeStartedTb)
@@ -1229,12 +1235,52 @@ Public Class Form1
                 End If
             End Sub
 
+            'AddHandler btnConfirm.Click,
+            'Sub()
+            '    If selectedEta.HasValue Then
+            '        etaTb.Text = selectedEta.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+            '        dlg.DialogResult = DialogResult.OK
+            '        dlg.Close()
+            '    End If
+            'End Sub
+
             AddHandler btnConfirm.Click,
             Sub()
-                If selectedEta.HasValue Then
-                    etaTb.Text = selectedEta.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
-                    dlg.DialogResult = DialogResult.OK
-                    dlg.Close()
+                If Not selectedEta.HasValue Then Return
+
+                ' 1) Save ETA
+                etaTb.Text = selectedEta.Value.ToString(TS_FORMAT, CultureInfo.InvariantCulture)
+
+                ' 2) If ETA > Time Started, auto-set Status/Reason to "In Progress"
+                If selectedEta.Value > startDt Then
+                    If statusCb IsNot Nothing Then
+                        ' Ensure the value exists in dropdown (DropDownList)
+                        Dim desired As String = "In Progress"
+                        Dim exists As Boolean = statusCb.Items.Cast(Of Object)().
+                            Any(Function(x) String.Equals(CStr(x), desired, StringComparison.OrdinalIgnoreCase))
+
+                        If Not exists Then
+                            ' Insert before "Other" if present, else add
+                            Dim otherIdx As Integer = statusCb.Items.IndexOf("Other")
+                            If otherIdx >= 0 Then
+                                statusCb.Items.Insert(otherIdx, desired)
+                            Else
+                                statusCb.Items.Add(desired)
+                            End If
+                        End If
+
+                        statusCb.SelectedItem = desired
+                    End If
+                End If
+
+                ' 3) Close dialog first, then commit row + create new row (avoids Leave/Enter re-entrancy)
+                dlg.DialogResult = DialogResult.OK
+                dlg.Close()
+
+                If commitRow IsNot Nothing Then
+                    Me.BeginInvoke(New Action(Sub()
+                                                  commitRow.Invoke()
+                                              End Sub))
                 End If
             End Sub
 
@@ -1863,7 +1909,8 @@ Public Class Form1
         AddHandler aiB_TimeStarted.Click, Sub(s, e) ShowDateTimeDialogFor(aiB_TimeStarted)
 
         ' NEW: ETA uses minutes popup based on Time Started
-        AddHandler aiB_ETA.Click, Sub(s, e) ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA)
+        'AddHandler aiB_ETA.Click, Sub(s, e) ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA)
+        AddHandler aiB_ETA.Click, Sub(s, e) ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA, aiB_StatusReason, AddressOf CommitActionItemRow_B)
 
         ' Optional: F4 opens the picker for Time Started
         AddHandler aiB_TimeStarted.KeyDown, Sub(s, e)
@@ -1877,7 +1924,7 @@ Public Class Form1
         AddHandler aiB_ETA.KeyDown, Sub(s, e)
                                         If e.KeyCode = Keys.F4 Then
                                             e.SuppressKeyPress = True
-                                            ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA)
+                                            ShowExpectedEtaDialog(aiB_TimeStarted, aiB_ETA, aiB_StatusReason, AddressOf CommitActionItemRow_B)
                                         End If
                                     End Sub
 
